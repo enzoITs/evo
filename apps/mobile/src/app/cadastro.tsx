@@ -10,6 +10,7 @@ import { Pressable, View, type TextInputProps } from 'react-native';
 
 import { rota } from '@/lib/ir';
 import { webBase } from '@/lib/web-url';
+import { PassoCodigo } from '@/ui/casca/PassoCodigo';
 import { LinkEntrada, TelaEntrada } from '@/ui/casca/TelaEntrada';
 import { Aviso, Botao, Campo, Icone, Texto } from '@/ui/evo';
 
@@ -44,6 +45,15 @@ export default function Cadastro() {
     }
   });
 
+  // Conta criada sem sessão: o código chega por e-mail e é digitado aqui mesmo (sem deep link).
+  if (confirmar) {
+    return (
+      <TelaEntrada titulo="Confirme seu e-mail." sub="Só mais um passo para entrar.">
+        <PassoCodigo email={confirmar} aoTrocarEmail={() => setConfirmar('')} />
+      </TelaEntrada>
+    );
+  }
+
   return (
     <TelaEntrada titulo="Crie sua conta." sub="Comece a organizar seu negócio.">
       <CampoForm control={control} nome="name" rotulo="Seu nome" erro={errors.name?.message} autoComplete="name" placeholder="Maria Souza" />
@@ -73,7 +83,6 @@ export default function Cadastro() {
         </Texto>
       ) : null}
 
-      {confirmar ? <Aviso tom="sucesso" texto={`Conta criada. Enviamos um link para ${confirmar}. Abra a mensagem, confirme o e-mail e depois entre.`} /> : null}
       {erroGeral ? <Aviso tom="erro" texto={erroGeral} /> : null}
       <Botao titulo="Criar minha conta" cheio tamanho="lg" onPress={enviar} carregando={isSubmitting} />
       <View className="items-center">

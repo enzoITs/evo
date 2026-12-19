@@ -14,15 +14,18 @@ import {
   type ReactNode,
 } from 'react';
 
-export class AuthError extends Error {}
+export class AuthError extends Error {
+  constructor(message: string, readonly code?: string) {
+    super(message);
+  }
+}
 
 /** Tipos de link de e-mail aceitos na confirmação. */
 export type EmailLinkType = 'signup' | 'email_change' | 'recovery' | 'invite' | 'email';
 
 function falhar(erro: unknown): never {
-  throw new AuthError(
-    mensagemErroAuth(erro as { message?: string; code?: string; status?: number }),
-  );
+  const e = erro as { message?: string; code?: string; status?: number } | null | undefined;
+  throw new AuthError(mensagemErroAuth(e), e?.code);
 }
 
 export interface SignUpInput {

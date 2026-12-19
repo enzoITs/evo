@@ -9,6 +9,7 @@ import { Pressable, View } from 'react-native';
 import { z } from 'zod';
 
 import { rota } from '@/lib/ir';
+import { PassoCodigo } from '@/ui/casca/PassoCodigo';
 import { LinkEntrada, TelaEntrada } from '@/ui/casca/TelaEntrada';
 import { Aviso, Botao, Campo, Icone } from '@/ui/evo';
 
@@ -20,6 +21,8 @@ export default function Entrar() {
   const { signIn, sessionEnded } = useAuth();
   const [erroGeral, setErroGeral] = useState('');
   const [ver, setVer] = useState(false);
+  /** E-mail ainda não confirmado: abre o passo do código no lugar do formulário. */
+  const [pendente, setPendente] = useState('');
   const {
     control,
     handleSubmit,
@@ -31,9 +34,18 @@ export default function Entrar() {
     try {
       await signIn(v.email, v.password);
     } catch (e) {
+      if (e instanceof AuthError && e.code === 'email_not_confirmed') return setPendente(v.email.trim().toLowerCase());
       setErroGeral(e instanceof AuthError ? e.message : 'Não deu para entrar agora. Tente de novo em instantes.');
     }
   });
+
+  if (pendente) {
+    return (
+      <TelaEntrada titulo="Confirme seu e-mail." sub="Falta só isso para entrar.">
+        <PassoCodigo email={pendente} inicial={0} aoTrocarEmail={() => setPendente('')} />
+      </TelaEntrada>
+    );
+  }
 
   return (
     <TelaEntrada titulo="Bem-vindo de volta." sub="Entre para ver suas vendas.">
