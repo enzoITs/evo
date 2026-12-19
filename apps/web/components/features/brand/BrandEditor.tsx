@@ -195,7 +195,7 @@ function Editor({ inicial, logoSalvo, empresa }: { inicial: Brand; logoSalvo: st
           <CardHeader title="Dados do negócio" subtitle="Saem nos recibos e orçamentos que você manda." />
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <Field label="CPF ou CNPJ" htmlFor="br-doc" error={erros.doc} optional>
-              <Input id="br-doc" className="t-data" inputMode="numeric" value={draft.business.doc} invalid={!!erros.doc} onChange={(e) => setBiz("doc", maskDocument(e.target.value))} />
+              <Input id="br-doc" autoComplete="off" className="t-data" inputMode="numeric" value={draft.business.doc} invalid={!!erros.doc} onChange={(e) => setBiz("doc", maskDocument(e.target.value))} />
             </Field>
             <Field label="Telefone" htmlFor="br-phone" error={erros.phone} optional>
               <Input id="br-phone" type="tel" className="t-data" value={draft.business.phone} invalid={!!erros.phone} onChange={(e) => setBiz("phone", maskPhone(e.target.value))} />

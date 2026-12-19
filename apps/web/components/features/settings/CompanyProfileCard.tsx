@@ -83,7 +83,7 @@ export function CompanyProfileCard({ onSaved, submitLabel = "Salvar dados" }: { 
               <Input id="emp-nome" autoComplete="organization" invalid={!!errors.name} {...register("name")} />
             </Field>
             <Field label="CPF ou CNPJ" htmlFor="emp-doc" error={errors.document?.message} optional>
-              <Input id="emp-doc" inputMode="numeric" invalid={!!errors.document} {...register("document", { onChange: (e) => setValue("document", maskDocument(e.target.value)) })} />
+              <Input id="emp-doc" autoComplete="off" inputMode="numeric" invalid={!!errors.document} {...register("document", { onChange: (e) => setValue("document", maskDocument(e.target.value)) })} />
             </Field>
             <Field label="Tipo de negócio" htmlFor="emp-seg" error={errors.segment?.message} optional>
               <Select id="emp-seg" {...register("segment")}>

@@ -91,6 +91,7 @@ export default function CompanyPage() {
           <Field label="CPF ou CNPJ (opcional)" htmlFor="company-doc" error={errors.document?.message}>
             <Input
               id="company-doc"
+              autoComplete="off"
               inputMode="numeric"
               placeholder="Só números"
               invalid={!!errors.document}
