@@ -34,8 +34,28 @@ Antes de escrever o plano, conferi no código e no banco de produção (só leit
 ## Andamento
 | Tarefa | PR | Observação |
 |---|---|---|
-| T1 Números animados | #119 | mesclado; `CountUp` termina sempre no valor final |
-| T2 Primeiros passos | em revisão | hook `useFirstSteps` conta no banco; web e app usam o mesmo |
+| T1 Números animados | #119 | mesclado |
+| T2 Primeiros passos | #120 | mesclado |
+| T3 Sangria limitada à gaveta | #121 | mesclado; migration na produção |
+| T4 Página não encontrada | #122 | mesclado |
+| T5 Saldo "Em estoque" na venda | #123 | mesclado; não reproduzido, só o teste ficou |
+| T6 Busca global (Ctrl K) | #124 | mesclado |
+| T7 "Está acabando" igual ao mínimo | #125 | mesclado; migration na produção |
+| T8 Orçamento cancelado | #126 | mesclado; migration na produção |
+| T9 Folha atrasada | #127 | mesclado |
+| T10 Desconto e lucro negativos | #128 | mesclado |
+| T11 Fluxo de caixa | #129 | mesclado |
+| T12 Auditoria de entrada manual | #130 | mesclado; migration na produção |
+| T13 Filtro por forma de pagamento | #131 | mesclado |
+| T14 Erro some ao corrigir | #132 | mesclado |
+| T15 Erro diz qual campo | #133 | mesclado |
+| T16 Campos de número | #134 | mesclado |
+| T17 Textos e formatos | #135 | em revisão; tem migration (20261219000500) a aplicar depois do merge |
+| T18 Gráficos na escala certa | #136 | mesclado |
+| T19 Módulos com cliques rápidos | #137 | em revisão |
+| T20 Listas e filtros | #138 | em revisão |
+| T21 Pontos a conferir | #139 | em revisão |
+| T22 Reteste e relatório | — | relatório em `docs/relatorio-correcoes-teste-web.md`; o reteste é com a extensão |
 
 ## Tarefas
 Ordem: o que mostra número errado ou deixa dinheiro errado primeiro; depois mensagens, formatos e acabamento. Uma tarefa por branch e PR. "Web e app" quer dizer que a correção vale para as duas pontas quando o defeito existe nas duas.
