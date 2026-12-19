@@ -1,15 +1,17 @@
 "use client";
 
+import { FeaturePreview } from "@/components/layout/LockedModuleModal";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CalendarCheck, Check, ChevronRight } from "lucide-react";
-import { DEPLOY_STEPS, isoDay, TRAINING_STATUS_LABEL, TRAINING_TIMES, trainingDayProblem } from "@evo/core";
-import { useFeature, useImplantationStatus, useRequestTraining, useTrainingRequests } from "@evo/data";
+import { DEPLOY_STEPS, isoDay, TRAINING_STATUS_LABEL, TRAINING_TIMES, trainingDayProblem, type DeployStep } from "@evo/core";
+import { useCompany, useFeature, useImplantationStatus, useRequestTraining, useTrainingRequests } from "@evo/data";
+import { useSiteRequest } from "@/lib/store/siteRequest";
 import { cn, dateTimeBR } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { Field, Textarea } from "@/components/ui/Field";
 import { LoadError, errorText } from "@/components/ui/LoadError";
-import { Badge, Callout, Card, CardHeader, PageHeader, PageSkeleton, ProgressBar, SectionTag } from "@/components/ui/primitives";
+import { Badge, Card, CardHeader, PageHeader, PageSkeleton, ProgressBar, SectionTag } from "@/components/ui/primitives";
 
 /** Próximos 10 dias úteis (aaaa-mm-dd), a partir de amanhã. */
 function nextBusinessDays(today: string, n = 10): string[] {
@@ -44,7 +46,7 @@ function Training() {
     <Card id="treinamento" className="scroll-mt-4 p-5 sm:p-6">
       <CardHeader
         icon={<CalendarCheck className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-        title="Treinamento de 1h"
+        title="Agendar treinamento de 1h"
         subtitle="Escolha o dia e o horário. A equipe do Evo confirma por aqui e avisa no sino."
       />
       {requests.isError ? (
@@ -131,30 +133,32 @@ function Training() {
   );
 }
 
+/** Textos da web para os passos: o site agora é pedido pelo WhatsApp. */
+const WEB_TEXT: Partial<Record<DeployStep, string>> = {
+  planilha: "Importe pela planilha ou cadastre os principais.",
+  equipe: "Cada funcionário com o próprio login e permissões.",
+  marca: "Logo e cores no sistema, recibos e site.",
+  cobranca: "Conecte a conta do gateway para Pix e boleto.",
+  site: "Escolha o modelo e chame a Evo no WhatsApp.",
+  treinamento: "Uma chamada com a Evo para tirar todas as dúvidas.",
+};
+
 /** Implantação (Deluxe, F4 T12): passos que se marcam sozinhos e o pedido do treinamento de 1h. Só web (ADR 0029). */
 export default function ImplantacaoPage() {
   const allowed = useFeature("implantacao");
   const status = useImplantationStatus();
+  const { active } = useCompany();
+  const { request } = useSiteRequest(active?.id ?? null);
   if (!allowed)
     return (
       <div className="space-y-5">
         <PageHeader tag={<SectionTag>Minha empresa</SectionTag>} first="Implantação." second="O caminho para deixar tudo rodando, com o Evo do seu lado." />
-        <Callout
-          tone="info"
-          title="Faz parte do plano Deluxe"
-          action={
-            <Button size="sm" variant="primary" href="/planos">
-              Ver planos
-            </Button>
-          }
-        >
-          A equipe do Evo configura tudo junto com você e faz 1h de treinamento.
-        </Callout>
+        <FeaturePreview feature="implantacao" />
       </div>
     );
   if (status.isLoading) return <PageSkeleton />;
   if (status.isError) return <LoadError message={errorText(status.error)} onRetry={() => void status.refetch()} />;
-  const done = status.data!;
+  const done = { ...status.data!, site: status.data!.site || !!request.requestedAt };
   const n = DEPLOY_STEPS.filter((s) => done[s.id]).length;
   return (
     <div className="space-y-5">
@@ -186,7 +190,7 @@ export default function ImplantacaoPage() {
                     {s.title}
                     <span className="sr-only">{ok ? " (feito)" : " (a fazer)"}</span>
                   </span>
-                  <span className="t-caption text-ink-soft">{s.text}</span>
+                  <span className="t-caption text-ink-soft">{WEB_TEXT[s.id] ?? s.text}</span>
                 </span>
                 {!ok && (
                   <Button size="sm" variant="secondary" href={s.href} icon={<ChevronRight className="h-4 w-4" strokeWidth={1.75} />}>

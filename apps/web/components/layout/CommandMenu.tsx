@@ -100,7 +100,8 @@ export function CommandMenu() {
   const { open, setOpen } = useCommand();
   const router = useRouter();
   const { modules } = useModules();
-  const navItems = useNavEntries().flatMap((g) => g.items);
+  const navItems = useNavEntries().flatMap((g) => g.items).filter((n) => !n.locked);
+  const { isOwner } = usePermissions();
   const [busca, setBusca] = useState("");
   // Texto com 2+ letras (ou um número de venda) procura também nos registros.
   const procuraRegistros = normalizeSearch(busca).length >= 2 || /^#?\d+$/.test(busca.trim());
@@ -196,7 +197,7 @@ export function CommandMenu() {
                       <n.icon className="h-4 w-4" strokeWidth={1.75} /> {n.label}
                     </Command.Item>
                   ))}
-                  {mostra("ir planos virar pro") && (
+                  {isOwner && mostra("ir planos virar pro") && (
                     <Command.Item className={itemCls} onSelect={() => go("/planos")} value="ir planos virar pro">
                       <Crown className="h-4 w-4" strokeWidth={1.75} /> Planos
                     </Command.Item>

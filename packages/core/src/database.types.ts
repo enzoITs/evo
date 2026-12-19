@@ -2920,6 +2920,11 @@ export type Database = {
       my_access: { Args: { p_company: string }; Returns: Json };
       set_my_unit: { Args: { p_company: string; p_unit: string | null }; Returns: undefined };
       transfer_stock: { Args: { p_from: string; p_note?: string; p_product: string; p_quantity: number; p_to: string }; Returns: string };
+      customer_costs: { Args: { p_company: string }; Returns: { cost_cents: number; customer_id: string }[] };
+      units_detail: {
+        Args: { p_company: string; p_month?: string };
+        Returns: { received_today_cents: number; staff_count: number | null; top_items: string[]; unit_id: string }[];
+      };
       units_overview: {
         Args: { p_company: string; p_month?: string };
         Returns: { is_main: boolean; name: string; open_cash: boolean; profit_cents: number | null; sales_count: number; total_cents: number; unit_id: string }[];
@@ -2972,6 +2977,19 @@ export type Database = {
       public_payroll_receipt: { Args: { p_code: string }; Returns: Json };
       public_quote: { Args: { p_code: string }; Returns: Json };
       public_receipt: { Args: { p_token: string }; Returns: Json };
+      purchases_breakdown: {
+        Args: {
+          p_company: string;
+          p_from: string;
+          p_group?: string;
+          p_method?: string;
+          p_paid?: boolean;
+          p_rows?: number;
+          p_supplier?: string;
+          p_to: string;
+        };
+        Returns: Json;
+      };
       purchases_summary: {
         Args: { p_company: string; p_from: string; p_group?: string; p_to: string };
         Returns: Json;
@@ -3042,6 +3060,18 @@ export type Database = {
           sale_id: string;
         }[];
       };
+      sales_breakdown: {
+        Args: {
+          p_company: string;
+          p_customer?: string;
+          p_from: string;
+          p_group?: string;
+          p_product?: string;
+          p_rows?: number;
+          p_to: string;
+        };
+        Returns: Json;
+      };
       sales_in_period: {
         Args: { p_company: string; p_from: string; p_to: string };
         Returns: {
@@ -3056,6 +3086,10 @@ export type Database = {
         Returns: Json;
       };
       save_quote: { Args: { p_company: string; p_quote: Json }; Returns: Json };
+      seller_sales: {
+        Args: { p_company: string; p_period: string };
+        Returns: { employee_id: string; total_cents: number }[];
+      };
       set_company_module: {
         Args: { p_company: string; p_enabled: boolean; p_key: string };
         Returns: undefined;
