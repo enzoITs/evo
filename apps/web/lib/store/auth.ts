@@ -31,6 +31,12 @@ interface AuthState {
   login: (email: string, password: string, remember: boolean) => Promise<Session>;
   /** Devolve null quando a conta exige confirmar o e-mail antes de entrar. */
   signup: (a: SignupInput) => Promise<Session | null>;
+  /** Confere o código de 6 dígitos do e-mail de confirmação e já entra com a conta. */
+  verifySignupCode: (email: string, code: string) => Promise<Session>;
+  /** Manda de novo o e-mail de confirmação (código e link). */
+  resendConfirmation: (email: string) => Promise<void>;
+  /** Confere o link do e-mail (`/confirmar?token_hash=…`) e entra com a conta. */
+  verifyEmailLink: (tokenHash: string, type: EmailLinkType) => Promise<Session>;
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   /** Salva nome e WhatsApp; o e-mail novo só vale depois do link de confirmação. Devolve true se pediu troca de e-mail. */
@@ -41,6 +47,9 @@ interface AuthState {
 }
 
 export class AuthError extends Error {}
+
+/** Tipos de link de e-mail que a página `/confirmar` aceita. */
+export type EmailLinkType = "signup" | "email_change" | "recovery" | "invite" | "email";
 
 const TAB_KEY = "evo-tab";
 const REMEMBER_KEY = "evo-remember";
@@ -101,7 +110,7 @@ export const useAuth = create<AuthState>()((set, get) => ({
       password: a.password,
       options: {
         data: { name: a.name, business: a.business, phone: a.phone },
-        emailRedirectTo: `${window.location.origin}/login`,
+        emailRedirectTo: `${window.location.origin}/confirmar`,
       },
     });
     if (error) fail(error);
@@ -110,6 +119,39 @@ export const useAuth = create<AuthState>()((set, get) => ({
       throw new AuthError("Esse e-mail já tem conta. Entre com ele ou use outro.");
     }
     if (!data.session) return null;
+    localStorage.setItem(REMEMBER_KEY, "1");
+    sessionStorage.setItem(TAB_KEY, "1");
+    const session = toSession(data.user)!;
+    set({ session, ready: true });
+    return session;
+  },
+
+  async verifySignupCode(email, code) {
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: code.replace(/\D/g, ""),
+      type: "signup",
+    });
+    if (error || !data.user) fail(error);
+    localStorage.setItem(REMEMBER_KEY, "1");
+    sessionStorage.setItem(TAB_KEY, "1");
+    const session = toSession(data.user)!;
+    set({ session, ready: true });
+    return session;
+  },
+
+  async resendConfirmation(email) {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim().toLowerCase(),
+      options: { emailRedirectTo: `${window.location.origin}/confirmar` },
+    });
+    if (error) fail(error);
+  },
+
+  async verifyEmailLink(tokenHash, type) {
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    if (error || !data.user) fail(error);
     localStorage.setItem(REMEMBER_KEY, "1");
     sessionStorage.setItem(TAB_KEY, "1");
     const session = toSession(data.user)!;

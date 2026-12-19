@@ -16,6 +16,9 @@ import {
 
 export class AuthError extends Error {}
 
+/** Tipos de link de e-mail aceitos na confirmação. */
+export type EmailLinkType = 'signup' | 'email_change' | 'recovery' | 'invite' | 'email';
+
 function falhar(erro: unknown): never {
   throw new AuthError(
     mensagemErroAuth(erro as { message?: string; code?: string; status?: number }),
@@ -38,6 +41,12 @@ export interface AuthApi {
   signIn: (email: string, password: string) => Promise<void>;
   /** Devolve false quando a conta exige confirmar o e-mail antes de entrar. */
   signUp: (input: SignUpInput, redirectTo: string) => Promise<boolean>;
+  /** Confere o código de 6 dígitos do e-mail de confirmação; com o código certo a sessão começa. */
+  verifySignupCode: (email: string, code: string) => Promise<void>;
+  /** Manda de novo o e-mail de confirmação (código e link). */
+  resendConfirmation: (email: string, redirectTo?: string) => Promise<void>;
+  /** Confere o link do e-mail (token_hash e tipo); com o link certo a sessão começa. */
+  verifyEmailLink: (tokenHash: string, type: EmailLinkType) => Promise<void>;
   /** Sai só deste aparelho: os outros aparelhos continuam conectados. */
   signOut: () => Promise<void>;
   /** true quando a sessão terminou sem a pessoa sair (revogada em outro lugar ou vencida). */
@@ -185,6 +194,38 @@ export function AuthProvider({
     [client],
   );
 
+  const verifySignupCode = useCallback<AuthApi['verifySignupCode']>(
+    async (email, code) => {
+      const { data, error } = await client.auth.verifyOtp({
+        email: email.trim().toLowerCase(),
+        token: code.replace(/\D/g, ''),
+        type: 'signup',
+      });
+      if (error || !data.user) falhar(error);
+    },
+    [client],
+  );
+
+  const resendConfirmation = useCallback<AuthApi['resendConfirmation']>(
+    async (email, redirectTo) => {
+      const { error } = await client.auth.resend({
+        type: 'signup',
+        email: email.trim().toLowerCase(),
+        ...(redirectTo ? { options: { emailRedirectTo: redirectTo } } : {}),
+      });
+      if (error) falhar(error);
+    },
+    [client],
+  );
+
+  const verifyEmailLink = useCallback<AuthApi['verifyEmailLink']>(
+    async (tokenHash, type) => {
+      const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type });
+      if (error || !data.user) falhar(error);
+    },
+    [client],
+  );
+
   const signOut = useCallback(async () => {
     saindo.current = true;
     try {
@@ -252,6 +293,9 @@ export function AuthProvider({
       user: session?.user ?? null,
       signIn,
       signUp,
+      verifySignupCode,
+      resendConfirmation,
+      verifyEmailLink,
       signOut,
       sessionEnded,
       checkSession,
@@ -261,7 +305,7 @@ export function AuthProvider({
       changePassword,
       setSessionFromLink,
     }),
-    [ready, session, signIn, signUp, signOut, sessionEnded, checkSession, resetPassword, updatePassword, updateProfile, changePassword, setSessionFromLink],
+    [ready, session, signIn, signUp, verifySignupCode, resendConfirmation, verifyEmailLink, signOut, sessionEnded, checkSession, resetPassword, updatePassword, updateProfile, changePassword, setSessionFromLink],
   );
 
   return <AuthContext.Provider value={api}>{children}</AuthContext.Provider>;
