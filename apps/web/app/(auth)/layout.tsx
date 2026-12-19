@@ -17,9 +17,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   const ready = useAuth((s) => s.ready);
   // só redireciona quem já chega logado; depois do login o próprio card faz a saída animada.
   // /empresa (criar empresa ou aceitar convite) também é para quem já entrou.
+  // /confirmar entra com a conta ao conferir o link e depois segue sozinho.
   // /nova-senha precisa abrir logado: o link do e-mail entra com uma sessão de recuperação.
   useEffect(() => {
-    if (!ready || pathname === "/nova-senha" || pathname === "/empresa") return;
+    if (!ready || pathname === "/nova-senha" || pathname === "/empresa" || pathname === "/confirmar") return;
     if (sessionIsValid(useAuth.getState().session)) router.replace("/");
   }, [router, ready, pathname]);
 

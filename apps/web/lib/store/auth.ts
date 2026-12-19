@@ -46,7 +46,11 @@ interface AuthState {
   logout: () => void;
 }
 
-export class AuthError extends Error {}
+export class AuthError extends Error {
+  constructor(message: string, readonly code?: string) {
+    super(message);
+  }
+}
 
 /** Tipos de link de e-mail que a página `/confirmar` aceita. */
 export type EmailLinkType = "signup" | "email_change" | "recovery" | "invite" | "email";
@@ -69,7 +73,8 @@ function toSession(user: User | undefined | null): Session | null {
 }
 
 function fail(error: unknown): never {
-  throw new AuthError(mensagemErroAuth(error as { message?: string; code?: string; status?: number }));
+  const e = error as { message?: string; code?: string; status?: number } | null | undefined;
+  throw new AuthError(mensagemErroAuth(e), e?.code);
 }
 
 export const useAuth = create<AuthState>()((set, get) => ({

@@ -8,10 +8,11 @@ import { motion } from "framer-motion";
 import { Eye, EyeOff, Check } from "lucide-react";
 import { toast } from "sonner";
 import { ShellLink, fieldItem, fieldStagger, useAuthShell } from "@/components/features/auth/AuthShell";
+import { ConfirmEmailStep } from "@/components/features/auth/ConfirmEmailStep";
+import { resetOnboarding } from "@/components/features/auth/onboarding";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, Field, Input } from "@/components/ui/Field";
 import { AuthError, useAuth } from "@/lib/store/auth";
-import { useUI } from "@/lib/store/ui";
 import { passwordStrength, signupSchema, type SignupValues } from "@/lib/validators";
 import { maskPhone, cn } from "@/lib/format";
 
@@ -21,7 +22,6 @@ export default function SignupPage() {
   const { finish } = useAuthShell();
   const [done, setDone] = useState(false);
   const signup = useAuth((s) => s.signup);
-  const setUI = useUI((s) => s.set);
   const [show, setShow] = useState(false);
   const [formError, setFormError] = useState("");
   const [confirmEmail, setConfirmEmail] = useState("");
@@ -46,15 +46,7 @@ export default function SignupPage() {
         setConfirmEmail(v.email.trim().toLowerCase());
         return;
       }
-      // conta nova: tour e checklist zerados (o teste grátis vem do banco, não daqui)
-      setUI({
-        checklistCollapsed: false,
-        checklistHidden: false,
-        tourDone: false,
-        tourOpen: true,
-        dismissedTips: [],
-        dismissedAlerts: [],
-      });
+      resetOnboarding();
       toast.success("Conta criada. Bora organizar o negócio.");
       setDone(true);
       finish("/");
@@ -62,6 +54,17 @@ export default function SignupPage() {
       setFormError(e instanceof AuthError ? e.message : "Não deu para criar a conta agora. Tente de novo em instantes.");
     }
   };
+
+  const onVerified = () => {
+    resetOnboarding();
+    toast.success("E-mail confirmado. Bora organizar o negócio.");
+    finish("/");
+  };
+
+  // Conta criada sem sessão: o passo do código ocupa o mesmo cartão (e-mail errado: "Trocar e-mail" volta ao formulário).
+  if (confirmEmail) {
+    return <ConfirmEmailStep email={confirmEmail} onVerified={onVerified} onChangeEmail={() => setConfirmEmail("")} />;
+  }
 
   return (
     <>
@@ -147,11 +150,6 @@ export default function SignupPage() {
           {errors.terms && <p role="alert" className={cn("t-caption mt-1.5 text-erro")}>{errors.terms.message}</p>}
         </motion.div>
 
-        {confirmEmail && (
-          <motion.p role="status" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="rounded-ctl border border-sucesso/40 bg-sucesso/10 px-3.5 py-2.5 text-[14px] leading-5 text-lav-clara">
-            Conta criada. Enviamos um link para {confirmEmail}. Abra a mensagem, confirme o e-mail e depois entre.
-          </motion.p>
-        )}
         {formError && (
           <p role="alert" className="animate-shake rounded-ctl border border-erro/40 bg-erro/10 px-3.5 py-2.5 text-[14px] leading-5 text-lav-clara">
             {formError}
