@@ -132,7 +132,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
               {footer && (
                 <div
                   className={cn(
-                    "flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end sm:px-7",
+                    "flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:flex-wrap sm:justify-end sm:px-7",
                     tone === "light" ? "border-[var(--line-light)] bg-[#fafbff]" : "border-[var(--line)]",
                   )}
                 >

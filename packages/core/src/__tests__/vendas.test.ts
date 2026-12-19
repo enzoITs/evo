@@ -207,6 +207,14 @@ describe('limites de digitação do produto', () => {
       expect(por.priceCents).toBe('No máximo R$ 99.999.999,99');
     }
   });
+  it('preço de 15 dígitos em reais (maior que o inteiro seguro) mostra o limite, não "Digite o preço"', () => {
+    const r = productSchema.safeParse({ ...base, priceCents: 12_345_678_901_234_500 });
+    expect(r.success).toBe(false);
+    if (!r.success) {
+      const primeira = r.error.issues.find((i) => i.path[0] === 'priceCents');
+      expect(primeira?.message).toBe('No máximo R$ 99.999.999,99');
+    }
+  });
   it('o limite em si é aceito', () => {
     expect(productSchema.safeParse({ ...base, minStock: 9_999_999, initialStock: 9_999_999, priceCents: 9_999_999_999 }).success).toBe(true);
   });

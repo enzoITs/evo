@@ -10,6 +10,7 @@ import { STAGE_COLUMNS } from "@/lib/stages";
 import { profitPercent } from "@/lib/profit";
 import { brl, cn, firstName, int } from "@/lib/format";
 import { profitPct } from "@/components/ui/Profit";
+import { usePeriod } from "@/lib/insights";
 import { Callout } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/Button";
 
@@ -45,7 +46,9 @@ export function ProfileWidgets() {
   const { data: sessions = [] } = useCashSessions();
   const { data: employees = [] } = useEmployees();
   const { data: payments = [] } = usePayrollPayments(period);
-  const { data: month } = useDashboardMetrics(Number(period.slice(0, 4)), Number(period.slice(5)));
+  // "Lucro do mês" acompanha o mês escolhido no topo, igual aos outros cartões do painel.
+  const { month: pickedMonth, year: pickedYear } = usePeriod();
+  const { data: month } = useDashboardMetrics(pickedYear, pickedMonth + 1);
 
   const ids = dashboardWidgets({ pains: perfil?.pains ?? [], salesChannels: perfil?.salesChannels ?? [], teamSize: perfil?.teamSize ?? null }).filter((id) => {
     if (id === "equipe") return isOwner;

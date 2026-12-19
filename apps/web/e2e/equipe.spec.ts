@@ -20,7 +20,13 @@ test("equipe: folha do mês e recibo público", async ({ page, browser }) => {
   await expect(form.getByText("Diga o valor", { exact: true })).toBeVisible();
   await expect(form.getByText("De 0 a 100", { exact: true })).toBeVisible();
   await expect(form.getByText("De 1 a 31", { exact: true })).toBeVisible();
-  await form.getByLabel("Comissão sobre vendas (%)").fill("0");
+  // Digitar tecla por tecla sobre um erro: o campo mantém o foco e todos os dígitos (reteste 2, F3)
+  const comissao = form.getByLabel("Comissão sobre vendas (%)");
+  await comissao.fill("");
+  await comissao.pressSequentially("10");
+  await expect(comissao).toHaveValue("10");
+  await expect(comissao).toBeFocused();
+  await comissao.fill("0");
   await form.getByLabel("Dia do pagamento").fill("5");
   await expect(form.getByText("De 0 a 100", { exact: true })).toHaveCount(0);
   await form.getByLabel("Salário do mês").fill("2000");

@@ -40,7 +40,8 @@ export function Field({ label, error, hint, htmlFor, className, children, option
           {optional && <span className={cn("ml-1 font-normal", tone === "light" ? "text-ink-soft" : "text-lav-suave/70")}>(opcional)</span>}
         </label>
       )}
-      <div key={error ? `e-${error}` : "ok"} className={error ? "animate-shake" : undefined}>
+      {/* Sem "key" variável aqui: trocar a key recria o campo e ele perde o foco e os dígitos digitados. */}
+      <div className={error ? "animate-shake" : undefined}>
         {children}
       </div>
       <AnimatePresence initial={false}>

@@ -51,7 +51,9 @@ function Registros({ busca, go }: { busca: string; go: (href: string) => void })
     return { clientesAchados, produtosAchados, fornecedoresAchados };
   }, [busca, clientes.data, produtos.data, fornecedores.data, verClientes, verProdutos, verFornecedores]);
 
-  const numero = /^#?\d{1,9}$/.test(busca.trim()) ? busca.trim().replace("#", "") : null;
+  // Aceita "3", "#3", "venda 3", "venda nº 3" e "venda #3".
+  const achouNumero = /^(?:venda\s*)?(?:n[º°o]?\.?\s*)?#?\s*(\d{1,9})$/i.exec(busca.trim());
+  const numero = achouNumero ? achouNumero[1] : null;
   const { clientesAchados, produtosAchados, fornecedoresAchados } = achados;
 
   return (

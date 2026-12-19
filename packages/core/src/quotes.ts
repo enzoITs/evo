@@ -15,9 +15,9 @@ export const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
 
 export const QUOTE_DEFAULT_VALIDITY_DAYS = 7;
 
-/** O link e o WhatsApp só fazem sentido enquanto o orçamento está valendo: cancelado pela loja não se envia mais. */
+/** O link e o WhatsApp só fazem sentido enquanto o orçamento está valendo: cancelado pela loja ou recusado pelo cliente não se envia mais. */
 export function quoteCanBeShared(status: QuoteStatus): boolean {
-  return status !== 'draft' && status !== 'canceled';
+  return status !== 'draft' && status !== 'canceled' && status !== 'declined';
 }
 
 /** Espelha `quote_effective_status`: rascunho e enviado vencem; os demais ficam como estão. */
