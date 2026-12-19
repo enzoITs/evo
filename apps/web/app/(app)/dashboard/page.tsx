@@ -120,7 +120,7 @@ export default function DashboardPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-tour="kpis">
           <Kpi dark icon={<Wallet className="h-5 w-5" strokeWidth={1.75} />} label="Vendido no mês" value={d.monthTotalCents} spark={daily} sub={<div className="flex flex-col gap-1">{showProfit && <span className="t-caption text-lav-suave">Lucro estimado <span className="t-data text-lav-clara">{brl(d.monthProfitCents!)}</span></span>}<Delta value={delta} dark /></div>} />
           <Kpi icon={<BarChart3 className="h-5 w-5" strokeWidth={1.75} />} label={`Vendido em ${year}`} value={d.yearTotalCents} spark={d.yearByMonth} sub={showProfit && d.yearProfitCents != null ? <span className="t-caption text-ink-soft">Lucro estimado <span className="t-data text-ink">{brl(d.yearProfitCents)}</span></span> : undefined} />
-          <Kpi icon={<HandCoins className="h-5 w-5" strokeWidth={1.75} />} label="A receber (fiado)" value={d.receivableCents} href="/receber" sub={<span className="t-caption text-ink-soft">Ver quem ainda vai pagar</span>} />
+          <Kpi icon={<HandCoins className="h-5 w-5" strokeWidth={1.75} />} label="A receber (fiado)" value={d.receivableCents} href="/receber" sub={<span className="t-caption text-ink-soft">Em aberto hoje, não só do mês · ver quem vai pagar</span>} />
           {d.payableCents != null ? (
             <Kpi icon={<Receipt className="h-5 w-5" strokeWidth={1.75} />} label="Contas a pagar" value={d.payableCents} href={comContas ? "/pagar" : "/compras"} sub={<span className="t-caption text-ink-soft">{comContas ? "Contas e compras ainda não pagas" : "Compras ainda não pagas"}</span>} />
           ) : d.customersCount != null ? (

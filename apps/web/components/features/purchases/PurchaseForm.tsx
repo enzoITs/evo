@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { PURCHASE_PAYMENTS, addDays, checkPurchase, formatQuantity, isoDay, purchaseTotal, quantityUnitError, unitInfo, weightedAverageCost, type PurchaseLineInput } from "@evo/core";
+import { PURCHASE_PAYMENTS, addDays, checkPurchase, formatQuantity, isoDay, mascararTelefone, purchaseTotal, quantityUnitError, unitInfo, weightedAverageCost, type PurchaseLineInput } from "@evo/core";
 import { useCreatePurchase, useModules, useProducts, useSuppliers, type Product } from "@evo/data";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -150,7 +150,7 @@ export function PurchaseForm({ open, onClose, prefill }: { open: boolean; onClos
             id="pf-supplier"
             value={supplierId}
             onChange={setSupplierId}
-            options={suppliers.filter((s) => s.active || s.id === supplierId).map((s) => ({ value: s.id, label: s.name, hint: s.phone ?? undefined, keywords: s.links.map((i) => i.name).join(" ") }))}
+            options={suppliers.filter((s) => s.active || s.id === supplierId).map((s) => ({ value: s.id, label: s.name, hint: s.phone ? mascararTelefone(s.phone) : undefined, keywords: s.links.map((i) => i.name).join(" ") }))}
             placeholder="Escolha o fornecedor"
             searchPlaceholder="Buscar fornecedor ou item"
             emptyText="Nenhum fornecedor. Cadastre em Fornecedores."
