@@ -101,7 +101,7 @@ function DraggableCard({ c, total, onMove }: { c: Customer; total: number | null
       layoutId={`card-${c.id}`}
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: isDragging ? 0.35 : 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.96 }}
+      exit={{ opacity: 0, transition: { duration: 0 } }}
       transition={{ type: "spring", stiffness: 420, damping: 34 }}
     >
       <div

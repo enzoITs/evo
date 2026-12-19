@@ -54,6 +54,11 @@ function ClientsInner() {
       ),
     [visible, q, stage, tag],
   );
+  // Contadores das etapas seguem a busca e a tag (CLI-19/20 do teste da web)
+  const forCounts = useMemo(
+    () => visible.filter((c) => (!tag || c.tags.includes(tag)) && matches(q, c.name, c.tags.join(" "), c.document ?? "", formatDocument(c.document), c.email ?? "", c.phone ?? "", mascararTelefone(c.phone ?? ""), c.address.city ?? "")),
+    [visible, q, tag],
+  );
   const total = (id: string) => stats?.get(id)?.totalCents ?? 0;
   const { sorted, key, dir, toggle } = useSort(filtered, "name", {
     name: (c) => c.name,
@@ -135,11 +140,11 @@ function ClientsInner() {
                 value={stage}
                 onChange={setStage}
                 items={[
-                  { value: "todos" as const, label: "Todos", count: visible.length },
+                  { value: "todos" as const, label: "Todos", count: forCounts.length },
                   ...FUNNEL_STAGES.map((s) => ({
                     value: s.value,
                     label: s.label,
-                    count: visible.filter((c) => c.stage === s.value).length,
+                    count: forCounts.filter((c) => c.stage === s.value).length,
                   })),
                 ]}
               />
@@ -175,21 +180,21 @@ function ClientsInner() {
             title="Nenhum cliente encontrado"
             description="Confira o que digitou ou limpe os filtros."
             action={
-              <Button variant="secondary" onClick={() => (setQ(""), setStage("todos"))}>
+              <Button variant="secondary" onClick={() => (setQ(""), setStage("todos"), setTag(""))}>
                 Limpar filtros
               </Button>
             }
           />
         ) : (
           <>
-            <div className="hidden md:block">
-              <TableShell minWidth={860}>
+            <div className="hidden lg:block">
+              <TableShell minWidth={620}>
                 <thead>
                   <tr>
                     <SortHeader label="Cliente" active={key === "name"} dir={dir} onClick={() => toggle("name")} className="pl-5" />
                     <Th>Telefone</Th>
-                    <SortHeader label="Cidade" active={key === "city"} dir={dir} onClick={() => toggle("city")} />
-                    <Th>Documento</Th>
+                    <SortHeader label="Cidade" active={key === "city"} dir={dir} onClick={() => toggle("city")} className="hidden xl:table-cell" />
+                    <Th className="hidden xl:table-cell">Documento</Th>
                     {funnel && <Th>Etapa</Th>}
                     {history && <SortHeader label="Total comprado" active={key === "total"} dir={dir} onClick={() => toggle("total")} align="right" />}
                     <Th className="pr-5">
@@ -221,8 +226,8 @@ function ClientsInner() {
                           </Link>
                         </td>
                         <td className={cn(tdClass, "t-data whitespace-nowrap text-[13px] text-ink")}>{c.phone ? mascararTelefone(c.phone) : "—"}</td>
-                        <td className={cn(tdClass, "whitespace-nowrap text-ink")}>{c.address.city || "—"}</td>
-                        <td className={cn(tdClass, "t-data whitespace-nowrap text-[13px] text-ink-soft")}>{formatDocument(c.document) || "—"}</td>
+                        <td className={cn(tdClass, "hidden whitespace-nowrap text-ink xl:table-cell")}>{c.address.city || "—"}</td>
+                        <td className={cn(tdClass, "t-data hidden whitespace-nowrap text-[13px] text-ink-soft xl:table-cell")}>{formatDocument(c.document) || "—"}</td>
                         {funnel && (
                           <td className={tdClass}>
                             <Badge tone={stageTone(c.stage)} dot>
@@ -238,7 +243,7 @@ function ClientsInner() {
                 </tbody>
               </TableShell>
             </div>
-            <ul className="divide-y divide-[var(--line-light)] border-t border-[var(--line-light)] md:hidden">
+            <ul className="divide-y divide-[var(--line-light)] border-t border-[var(--line-light)] lg:hidden">
               {sorted.map((c) => (
                 <li key={c.id} className={cn(!c.active && "opacity-60")}>
                   <Link href={`/clientes/${c.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-lav-clara/60">
