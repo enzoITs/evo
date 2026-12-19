@@ -41,31 +41,45 @@ function nomes(keys: { label: string }[]) {
   return keys.map((k) => k.label).join(', ');
 }
 
-/** Liga ou desliga um módulo (só o dono). Desligar não apaga dados. */
+/**
+ * Liga ou desliga um módulo (só o dono). Desligar não apaga dados.
+ * Cliques seguidos entram numa fila (um de cada vez) e a tela muda na hora; se o banco recusar,
+ * o módulo volta ao estado de antes e o aviso aparece. Nenhum clique se perde em silêncio.
+ */
 export function useSetModule() {
   const { client, active } = useCompany();
-  const { modules } = useModules();
   const queryClient = useQueryClient();
   const companyId = active?.id ?? null;
+  const chave = ['modules', companyId];
   return useMutation({
-    mutationFn: async ({ key, enabled }: { key: ModuleKey; enabled: boolean }) => {
+    scope: { id: `modules-${companyId ?? 'nenhuma'}` },
+    // Confere as dependências contra a lista de agora (já com os cliques anteriores) e aplica a mudança na tela.
+    onMutate: async ({ key, enabled }: { key: ModuleKey; enabled: boolean }) => {
       if (!companyId) throw new AuthError('Escolha uma empresa primeiro.');
-      // Avisa em português antes de ir ao banco (que também recusa).
+      await queryClient.cancelQueries({ queryKey: chave });
+      const antes = queryClient.getQueryData<ModuleKey[]>(chave) ?? [];
       if (enabled) {
-        const falta = missingDependencies(key, modules);
+        const falta = missingDependencies(key, antes);
         if (falta.length)
           throw new AuthError(
             `Ligue antes: ${nomes(falta)}. ${moduleInfo(key)?.label} depende disso.`,
           );
       } else {
-        const dependentes = activeDependents(key, modules);
+        const dependentes = activeDependents(key, antes);
         if (dependentes.length)
           throw new AuthError(
             `Desligue antes: ${nomes(dependentes)}. Dependem de ${moduleInfo(key)?.label}.`,
           );
       }
+      queryClient.setQueryData<ModuleKey[]>(
+        chave,
+        enabled ? [...antes.filter((k) => k !== key), key] : antes.filter((k) => k !== key),
+      );
+      return { antes };
+    },
+    mutationFn: async ({ key, enabled }: { key: ModuleKey; enabled: boolean }) => {
       const { error } = await client.rpc('set_company_module', {
-        p_company: companyId,
+        p_company: companyId!,
         p_key: key,
         p_enabled: enabled,
       });
@@ -75,6 +89,13 @@ export function useSetModule() {
         throw new AuthError('Não deu para mudar o módulo agora. Tente de novo em instantes.');
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['modules', companyId] }),
+    onError: (_e, { key, enabled }, contexto) => {
+      // Desfaz só este módulo (e não a lista toda), para não apagar cliques seguintes que deram certo.
+      if (!contexto) return;
+      queryClient.setQueryData<ModuleKey[]>(chave, (atual = []) =>
+        enabled ? atual.filter((k) => k !== key) : [...atual.filter((k) => k !== key), key],
+      );
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: chave }),
   });
 }
