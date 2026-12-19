@@ -190,6 +190,7 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
+    // /confirmar é a página de destino do link de confirmação de e-mail (ADR 0037); os curingas já a cobrem.
     "additional_redirect_urls": ["http://localhost:3000/**", "http://localhost:3100/**", "https://evo.vercel.app/**", "https://evo-*-ch-ina.vercel.app/**", "evo://**", "exp://**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
@@ -228,7 +229,8 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      // 30 por hora no início (ADR 0037); vale só com SMTP próprio (Resend), no local não é aplicado.
+      "email_sent": 30,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -258,37 +260,51 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      "max_frequency": "60s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
-      // Use a production-ready SMTP server
+      // SMTP próprio pelo Resend (ADR 0037). Em produção quem configura é o painel do Supabase
+      // (Authentication > SMTP Settings); aqui fica só para testar o Resend no local.
+      // Descomente e ponha RESEND_API_KEY num .env local (nunca no repositório). Sem isso, o local usa o Mailpit.
       // "smtp": {
       //   "enabled": true,
-      //   "host": "smtp.sendgrid.net",
-      //   "port": 587,
-      //   "user": "apikey",
-      //   "pass": "env(SENDGRID_API_KEY)",
-      //   "admin_email": "admin@email.com",
-      //   "sender_name": "Admin"
+      //   "host": "smtp.resend.com",
+      //   "port": 465,
+      //   "user": "resend",
+      //   "pass": "env(RESEND_API_KEY)",
+      //   "admin_email": "nao-responda@mail.SEU-DOMINIO",
+      //   "sender_name": "Evo"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Modelos de e-mail em português (ADR 0037). Os mesmos textos vão para o painel em produção.
+      "template": {
+        "confirmation": {
+          "subject": "Seu código do Evo: confirme seu e-mail",
+          "content_path": "./supabase/templates/confirmacao.html"
+        },
+        "recovery": {
+          "subject": "Evo: crie uma senha nova",
+          "content_path": "./supabase/templates/recuperacao.html"
+        },
+        "email_change": {
+          "subject": "Evo: confirme seu e-mail novo",
+          "content_path": "./supabase/templates/troca-email.html"
+        },
+        "invite": {
+          "subject": "Você foi convidado para uma empresa no Evo",
+          "content_path": "./supabase/templates/convite.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
