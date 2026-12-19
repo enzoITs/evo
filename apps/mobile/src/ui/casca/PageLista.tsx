@@ -20,6 +20,8 @@ export type PageListaProps<T> = {
   sticky?: ReactNode;
   /** Bloco no começo da folha, que rola junto (avisos, resumo). */
   cabecalho?: ReactNode;
+  /** Bloco no fim da folha, depois da lista. */
+  pe?: ReactElement;
   rodapeFixo?: ReactNode;
   /** Barra no pé da tela, no fluxo (sobe com o teclado). */
   rodape?: ReactNode;
@@ -40,7 +42,7 @@ export type PageListaProps<T> = {
  * `Page` para listas longas: usa FlatList (só desenha o que está na tela). O título grande encolhe ao rolar
  * e `sticky` gruda no alto da folha acompanhando a rolagem, sem `stickyHeaderIndices`.
  */
-export function PageLista<T>({ titulo, sub, voltar, acoes, hero, sticky, cabecalho, rodapeFixo, rodape, emAbas, semIcones, data, renderItem, keyExtractor, vazio, onRefresh, refreshing, espaco = 10 }: PageListaProps<T>) {
+export function PageLista<T>({ titulo, sub, voltar, acoes, hero, sticky, cabecalho, pe, rodapeFixo, rodape, emAbas, semIcones, data, renderItem, keyExtractor, vazio, onRefresh, refreshing, espaco = 10 }: PageListaProps<T>) {
   const insets = useSafeAreaInsets();
   const y = useSharedValue(0);
   const [alturaTopo, setAlturaTopo] = useState(0);
@@ -61,17 +63,21 @@ export function PageLista<T>({ titulo, sub, voltar, acoes, hero, sticky, cabecal
   const cabecalhoLista = (
     <View>
       <View className="bg-base" onLayout={(e) => setAlturaTopo(e.nativeEvent.layout.height)}>
-        <Animated.View style={estiloGrande} className="px-4 pb-4 pt-1">
-          <Texto v="h1" cor="lavClara" accessibilityRole="header">
-            {titulo}
-            {sub ? (
-              <Texto v="h1" cor="lavSuave" style={{ opacity: 0.6 }}>{` ${sub}`}</Texto>
-            ) : null}
-          </Texto>
-        </Animated.View>
+        <View className="px-4 pb-4 pt-1">
+          <Animated.View style={estiloGrande}>
+            <Texto v="h1" cor="lavClara" accessibilityRole="header">
+              {titulo}
+              {sub ? (
+                <Texto v="h1" cor="lavSuave" style={{ opacity: 0.6 }}>{` ${sub}`}</Texto>
+              ) : null}
+            </Texto>
+          </Animated.View>
+        </View>
         {hero ? <View className="px-4 pb-5">{hero}</View> : null}
       </View>
-      <View style={{ height: sticky ? alturaSticky : 20 }} className="rounded-t-panel bg-lav-clara" />
+      <View className="bg-base">
+        <View style={{ height: sticky ? alturaSticky : 20 }} className="rounded-t-panel bg-lav-clara" />
+      </View>
       {cabecalho ? <View className="gap-3 bg-lav-clara px-4 pb-3">{cabecalho}</View> : null}
     </View>
   );
@@ -93,14 +99,15 @@ export function PageLista<T>({ titulo, sub, voltar, acoes, hero, sticky, cabecal
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={cabecalhoLista}
+          ListFooterComponent={pe ? <View className="bg-lav-clara px-4">{pe}</View> : undefined}
           ListEmptyComponent={<View className="bg-lav-clara px-4 pt-2">{vazio}</View>}
           refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.lavDeco} /> : undefined}
           style={{ backgroundColor: colors.lavClara }}
           contentContainerStyle={{ flexGrow: 1, paddingBottom: baixo + (rodapeFixo ? 140 : 32) }}
         />
         {sticky ? (
-          <Animated.View style={estiloSticky} className="absolute inset-x-0 top-0 rounded-t-panel bg-lav-clara px-4 pb-3 pt-4" onLayout={(e) => setAlturaSticky(e.nativeEvent.layout.height)}>
-            {sticky}
+          <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0 }, estiloSticky]} onLayout={(e) => setAlturaSticky(e.nativeEvent.layout.height)}>
+            <View className="rounded-t-panel bg-lav-clara px-4 pb-3 pt-4">{sticky}</View>
           </Animated.View>
         ) : null}
         {rodapeFixo ? (
