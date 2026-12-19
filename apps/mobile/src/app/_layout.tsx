@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { AuthProvider, CompanyProvider, limitKindOf, moduleLockedOf, useAuth, useCompany } from '@evo/data';
+import { AuthProvider, CompanyProvider, limitKindOf, moduleLockedOf, useAuth, useCompany, useSubscription } from '@evo/data';
 import { LIMIT_LABEL, isSessionError, moduleInfo } from '@evo/core';
 import { colors } from '@evo/ui-tokens';
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -19,8 +19,8 @@ import { FilaVendasProvider } from '@/lib/fila-vendas';
 import { rota } from '@/lib/ir';
 import { supabase } from '@/lib/supabase';
 import { fontesEvo } from '@/ui/evo/fontes';
-import { CascaProvider } from '@/ui/casca/CascaContext';
-import { Carregando, PortalProvider } from '@/ui/evo';
+import { CascaFolhas, CascaProvider } from '@/ui/casca/CascaContext';
+import { Carregando, PortalProvider, RecadoHost } from '@/ui/evo';
 import { MarcaProvider } from '@/ui/marca/Marca';
 
 // A splash fica na tela até as fontes carregarem, para o texto não trocar de fonte na cara do usuário.
@@ -74,13 +74,15 @@ export default function RootLayout() {
               <FilaVendasProvider>
                 <StatusBar style="light" />
                 <KeyboardProvider>
-                  <PortalProvider>
-                    <CascaProvider>
+                  <CascaProvider>
+                    <PortalProvider>
                       <BiometriaProvider>
                         <Navegacao />
                       </BiometriaProvider>
-                    </CascaProvider>
-                  </PortalProvider>
+                      <CascaFolhas />
+                    </PortalProvider>
+                  </CascaProvider>
+                  <RecadoHost />
                 </KeyboardProvider>
               </FilaVendasProvider>
             </MarcaProvider>
@@ -94,7 +96,11 @@ export default function RootLayout() {
 function Navegacao() {
   const { ready, session } = useAuth();
   const { loading, companies } = useCompany();
-  if (!ready || (session && loading)) return <Carregando />;
+  // Espera o plano na primeira abertura: sem ele, a tela travada piscava como liberada e o banco recusava a consulta.
+  const { isLoading: semPlano } = useSubscription();
+  const [abriu, setAbriu] = useState(false);
+  if (!ready || (session && (loading || (semPlano && !abriu)))) return <Carregando />;
+  if (session && !abriu) setAbriu(true);
   const logado = !!session;
   const temEmpresa = logado && companies.length > 0;
 
@@ -131,6 +137,9 @@ function Navegacao() {
         <Stack.Screen name="vendas/nova" />
         <Stack.Screen name="vendas/[id]" />
         <Stack.Screen name="resumo" />
+        <Stack.Screen name="relatorio-vendas" />
+        <Stack.Screen name="meu-painel" />
+        <Stack.Screen name="unidades" />
         <Stack.Screen name="relatorio-compras" />
         <Stack.Screen name="funil" />
         <Stack.Screen name="avisos" />
@@ -149,6 +158,7 @@ function Navegacao() {
         <Stack.Screen name="cobrancas/index" />
         <Stack.Screen name="cobrancas/[id]" />
         <Stack.Screen name="cobrancas/nova" />
+        <Stack.Screen name="cobrancas/conta" />
         <Stack.Screen name="cobrancas/lembretes" />
         <Stack.Screen name="conciliacao" />
         <Stack.Screen name="configuracoes" />
@@ -157,7 +167,8 @@ function Navegacao() {
         <Stack.Screen name="implantacao" />
         <Stack.Screen name="importar" />
         <Stack.Screen name="marca" />
-        <Stack.Screen name="site" />
+        <Stack.Screen name="site/index" />
+        <Stack.Screen name="site/pagina" />
         <Stack.Screen name="suporte/index" />
         <Stack.Screen name="suporte/[id]" />
         <Stack.Screen name="suporte/novo" />
