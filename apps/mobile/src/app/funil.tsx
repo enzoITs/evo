@@ -1,4 +1,4 @@
-import { FUNNEL_STAGES, formatBRL, whatsappLink, type FunnelStage } from '@evo/core';
+import { FUNNEL_STAGES, formatBRL, matchesSearch, whatsappLink, type FunnelStage } from '@evo/core';
 import { useCustomerStats, useCustomers, useModules, useSetCustomerStage, useWritable, type Customer } from '@evo/data';
 import { useRouter } from 'expo-router';
 import { ArrowRightLeft, MessageCircle, Workflow } from 'lucide-react-native';
@@ -45,10 +45,9 @@ export default function Funil() {
   const y = useSharedValue(0);
 
   const ativos = useMemo(() => data.filter((c) => c.active), [data]);
-  const daEtapa = (e: FunnelStage) => {
-    const t = q.trim().toLowerCase();
-    return ativos.filter((c) => c.stage === e && (!t || c.name.toLowerCase().includes(t))).sort((a, b) => b.stageSince.localeCompare(a.stageSince));
-  };
+  // Os contadores das etapas seguem a busca, como na lista de clientes (teste da web, CLI-19/20).
+  const buscados = useMemo(() => ativos.filter((c) => !q.trim() || matchesSearch(q, c.name)), [ativos, q]);
+  const daEtapa = (e: FunnelStage) => buscados.filter((c) => c.stage === e).sort((a, b) => b.stageSince.localeCompare(a.stageSince));
 
   const etapaEm = (px: number, py: number) => areas.current.find((a) => px >= a.x && px <= a.x + a.w && py >= a.y - 12 && py <= a.y + a.h + 12)?.etapa ?? null;
   // O gesto não pode ser refeito no meio do arraste (a tela redesenha ao pegar o cartão): os cartões recebem
@@ -126,7 +125,7 @@ export default function Funil() {
                       {s.label}
                     </Texto>
                     <Texto v="dado" cor={sobre === s.value ? 'ink' : ativa ? 'lavSuave' : 'inkSoft'} style={{ fontSize: 12, lineHeight: 16 }}>
-                      {ativos.filter((c) => c.stage === s.value).length}
+                      {buscados.filter((c) => c.stage === s.value).length}
                     </Texto>
                   </Pressable>
                 );

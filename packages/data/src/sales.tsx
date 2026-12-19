@@ -200,6 +200,26 @@ export function useSale(id: string | null) {
   });
 }
 
+/** Venda pelo número (busca do app: "3", "#3", "venda 3"). O número é sequencial por empresa. */
+export function useSaleByNumber(number: number | null) {
+  const { client, active } = useCompany();
+  const companyId = active?.id ?? null;
+  return useQuery({
+    queryKey: ['sale-by-number', companyId, number],
+    enabled: !!companyId && number !== null,
+    queryFn: async (): Promise<Sale | null> => {
+      const { data, error } = await client
+        .from('sales')
+        .select(COLUNAS)
+        .eq('company_id', companyId!)
+        .eq('number', number!)
+        .maybeSingle();
+      if (error) fail(error);
+      return data ? toSale(data as unknown as Linha) : null;
+    },
+  });
+}
+
 /** Custo de cada venda (só para quem pode ver custo; senão o mapa vem vazio). */
 export function useSaleCosts(saleIds: string[]) {
   const { client, active } = useCompany();

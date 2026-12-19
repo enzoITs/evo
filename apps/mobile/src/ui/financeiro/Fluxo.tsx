@@ -7,20 +7,7 @@ import Svg, { Line, Path, Text as SvgTexto } from 'react-native-svg';
 
 import { compartilharCsv, reais } from '@/lib/csv';
 import { textoErro } from '@/lib/erro';
-import {
-  avisar,
-  Botao,
-  CampoMoeda,
-  Card,
-  ErroTela,
-  LinhaDado,
-  MiniBotao,
-  Nota,
-  Selo,
-  Skeleton,
-  Texto,
-  TituloSecao,
-} from '@/ui/evo';
+import { avisar, Botao, CampoMoeda, Card, ErroTela, LinhaDado, MiniBotao, Nota, Selo, Skeleton, Texto, TituloSecao } from '@/ui/evo';
 import { colors } from '@/ui/evo/tema';
 
 const ALTURA = 180;
@@ -44,55 +31,18 @@ function GraficoSaldo({ dias }: { dias: FlowDay[] }) {
   const ultimoReal = corte === -1 ? dias.length - 1 : corte - 1;
   const fim = dias[dias.length - 1]?.balanceCents ?? 0;
   return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={`Saldo dia a dia. Termina o mês em ${formatBRL(fim)}.`}
-      onLayout={(e) => setLargura(e.nativeEvent.layout.width)}
-      style={{ height: ALTURA + 18 }}
-    >
+    <View accessible accessibilityRole="image" accessibilityLabel={`Saldo dia a dia. Termina o mês em ${formatBRL(fim)}.`} onLayout={(e) => setLargura(e.nativeEvent.layout.width)} style={{ height: ALTURA + 18 }}>
       {largura > 0 ? (
         <Svg width={largura} height={ALTURA + 18}>
-          <Line
-            x1={0}
-            x2={largura}
-            y1={y(0)}
-            y2={y(0)}
-            stroke={colors.lavDeco}
-            strokeWidth={1}
-            strokeDasharray="2 4"
-          />
-          {ultimoReal > 0 ? (
-            <Path
-              d={traco(0, ultimoReal)}
-              stroke={colors.indigo}
-              strokeWidth={2.5}
-              fill="none"
-              strokeLinejoin="round"
-            />
-          ) : null}
-          {corte !== -1 ? (
-            <Path
-              d={traco(Math.max(0, ultimoReal), dias.length - 1)}
-              stroke={colors.indigo}
-              strokeWidth={2.5}
-              strokeDasharray="5 5"
-              fill="none"
-              strokeLinejoin="round"
-            />
-          ) : null}
+          <Line x1={0} x2={largura} y1={y(0)} y2={y(0)} stroke={colors.lavDeco} strokeWidth={1} strokeDasharray="2 4" />
+          {ultimoReal > 0 ? <Path d={traco(0, ultimoReal)} stroke={colors.indigo} strokeWidth={2.5} fill="none" strokeLinejoin="round" /> : null}
+          {corte !== -1 ? <Path d={traco(Math.max(0, ultimoReal), dias.length - 1)} stroke={colors.indigo} strokeWidth={2.5} strokeDasharray="5 5" fill="none" strokeLinejoin="round" /> : null}
           <SvgTexto x={0} y={TOPO - 2} fontSize={10} fill={colors.inkSoft}>
             {formatBRLCompacto(max)}
           </SvgTexto>
           {dias.map((d, i) =>
             i % 7 === 0 ? (
-              <SvgTexto
-                key={d.date}
-                x={Math.min(x(i), largura - 12)}
-                y={ALTURA + 14}
-                fontSize={10}
-                fill={colors.inkSoft}
-              >
+              <SvgTexto key={d.date} x={Math.min(x(i), largura - 12)} y={ALTURA + 14} fontSize={10} fill={colors.inkSoft}>
                 {Number(d.date.slice(8))}
               </SvgTexto>
             ) : null,
@@ -111,55 +61,29 @@ export function Fluxo({ mes }: { mes: string }) {
   const [abertura, setAbertura] = useState<number | null>(null);
   const f = fluxo.data;
   if (fluxo.isLoading) return <Skeleton className="h-72" />;
-  if (fluxo.isError || !f)
-    return (
-      <ErroTela
-        texto="Não deu para carregar o fluxo de caixa."
-        onTentar={() => void fluxo.refetch()}
-      />
-    );
+  if (fluxo.isError || !f) return <ErroTela texto="Não deu para carregar o fluxo de caixa." onTentar={() => void fluxo.refetch()} />;
   const fim = f.days[f.days.length - 1]?.balanceCents ?? f.openingCents;
   const comMovimento = f.days.filter((d) => d.inCents || d.outCents);
   const exportar = () =>
     void compartilharCsv(`fluxo-de-caixa_${mes}.csv`, [
       ['Data', 'Entradas', 'Saídas', 'Saldo', 'Tipo'],
-      ...f.days.map((d) => [
-        formatDate(d.date),
-        reais(d.inCents),
-        reais(d.outCents),
-        reais(d.balanceCents),
-        d.projected ? 'Previsto' : 'Realizado',
-      ]),
+      ...f.days.map((d) => [formatDate(d.date), reais(d.inCents), reais(d.outCents), reais(d.balanceCents), d.projected ? 'Previsto' : 'Realizado']),
     ]);
   return (
     <View>
       {f.firstNegative ? (
-        <Nota
-          tom="aviso"
-          texto={
-            f.firstNegative.kind === 'started'
-              ? `O saldo ficou negativo em ${formatDate(f.firstNegative.date)} (${formatBRL(f.firstNegative.balanceCents)}). Antecipe cobranças ou adie uma despesa.`
-              : `O saldo fica negativo em ${formatDate(f.firstNegative.date)} (${formatBRL(f.firstNegative.balanceCents)}). Antecipe cobranças ou adie uma despesa.`
-          }
-        />
+        <Nota tom="aviso" texto={`O saldo ${f.firstNegative.kind === 'started' ? 'ficou' : 'fica'} negativo em ${formatDate(f.firstNegative.date)} (${formatBRL(f.firstNegative.balanceCents)}). Antecipe cobranças ou adie uma despesa.`} />
       ) : (
-        <Nota
-          texto={`Pelo previsto, o saldo ${fim >= 0 ? 'fica positivo' : 'não piora'} até o fim do mês. Fecha em ${formatBRL(fim)}.`}
-        />
+        <Nota texto={`Pelo previsto, o saldo ${fim >= 0 ? 'fica positivo' : 'não piora'} até o fim do mês. Fecha em ${formatBRL(fim)}.`} />
       )}
       <Card className="mt-3 p-3">
         <GraficoSaldo dias={f.days} />
         <Texto v="legenda" cor="inkSoft" className="mt-1">
-          Linha cheia: realizado. Tracejada: previsto (a receber, contas, despesas e equipe
-          agendadas).
+          Linha cheia: realizado. Tracejada: previsto (a receber, contas, despesas e equipe agendadas).
         </Texto>
       </Card>
       <Card className="mt-3 gap-3">
-        <CampoMoeda
-          rotulo="Saldo no início do mês"
-          valor={abertura ?? f.openingCents}
-          onChange={setAbertura}
-        />
+        <CampoMoeda rotulo="Saldo no início do mês" valor={abertura ?? f.openingCents} onChange={setAbertura} />
         {abertura !== null && abertura !== f.openingCents ? (
           <Botao
             titulo="Salvar saldo"
@@ -172,16 +96,13 @@ export function Fluxo({ mes }: { mes: string }) {
                   setAbertura(null);
                   avisar('Saldo inicial salvo');
                 },
-                onError: (e) =>
-                  avisar('Não deu para salvar o saldo', { tom: 'erro', detalhe: textoErro(e) }),
+                onError: (e) => avisar('Não deu para salvar o saldo', { tom: 'erro', detalhe: textoErro(e) }),
               })
             }
           />
         ) : null}
       </Card>
-      <TituloSecao acao={<MiniBotao titulo="Excel" icone={IconePlanilha} onPress={exportar} />}>
-        Dia a dia
-      </TituloSecao>
+      <TituloSecao acao={<MiniBotao titulo="Excel" icone={IconePlanilha} onPress={exportar} />}>Dia a dia</TituloSecao>
       {comMovimento.length === 0 ? (
         <Texto v="legenda" cor="inkSoft">
           Nada entra nem sai neste mês.
@@ -197,18 +118,11 @@ export function Fluxo({ mes }: { mes: string }) {
                   </Texto>
                   {d.projected ? <Selo texto="previsto" tom="info" /> : null}
                 </View>
-                <Texto
-                  v="dado"
-                  cor={d.balanceCents < 0 ? 'erroInk' : 'ink'}
-                  style={{ fontSize: 14 }}
-                >
+                <Texto v="dado" cor={d.balanceCents < 0 ? 'erroInk' : 'ink'} style={{ fontSize: 14 }}>
                   {formatBRL(d.balanceCents)}
                 </Texto>
               </View>
-              <LinhaDado
-                rotulo="Entra / sai"
-                valor={`+${formatBRL(d.inCents)} / −${formatBRL(d.outCents)}`}
-              />
+              <LinhaDado rotulo="Entra / sai" valor={`+${formatBRL(d.inCents)} / −${formatBRL(d.outCents)}`} />
             </View>
           ))}
         </View>

@@ -114,9 +114,10 @@ export default function Pagar() {
       />
       <Sheet aberta={aberto} aoFechar={() => setAberto(false)} titulo="Nova conta">
         <View className="gap-3 pb-2">
-          <Campo rotulo="O que é" placeholder="Ex.: Aluguel" value={descricao} onChangeText={setDescricao} />
-          <CampoMoeda rotulo="Valor" valor={valor} onChange={setValor} />
-          <Campo rotulo="Vencimento" placeholder="25/12/2026" keyboardType="number-pad" value={vence} onChangeText={(t) => setVence(mascararData(t))} />
+          {/* O aviso de erro some assim que a pessoa mexe num campo (teste da web). */}
+          <Campo rotulo="O que é" placeholder="Ex.: Aluguel" value={descricao} onChangeText={(t) => (setDescricao(t), setErro(''))} />
+          <CampoMoeda rotulo="Valor" valor={valor} onChange={(v) => (setValor(v), setErro(''))} />
+          <Campo rotulo="Vencimento" placeholder="25/12/2026" keyboardType="number-pad" value={vence} onChangeText={(t) => (setVence(mascararData(t)), setErro(''))} />
           {erro ? <Aviso tom="erro" texto={erro} /> : null}
           <Botao titulo="Lançar" cheio tamanho="lg" onPress={() => void lancar()} carregando={adicionar.isPending} />
         </View>

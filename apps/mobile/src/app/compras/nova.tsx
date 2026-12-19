@@ -117,7 +117,9 @@ export default function NovaCompra() {
       </Page>
     );
 
-  const mudar = (key: number, patch: Partial<LinhaCompra>) => setLinhas((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  // O aviso de um campo some assim que ele é corrigido (teste da web).
+  const limpar = (campo: string) => (setErro(null), setErros((e) => (e[campo] ? { ...e, [campo]: '' } : e)));
+  const mudar = (key: number, patch: Partial<LinhaCompra>) => (limpar('lines'), setLinhas((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l))));
   const escolher = (key: number, p: Product) => {
     const atual = linhas.find((l) => l.key === key);
     mudar(key, { productId: p.id, unitCostCents: atual?.unitCostCents || p.costCents || 0 });
@@ -217,7 +219,7 @@ export default function NovaCompra() {
             {fornecedores
               .filter((f) => f.active || f.id === fornecedorId)
               .map((f) => (
-                <Chip key={f.id} rotulo={f.name} ativo={fornecedorId === f.id} onPress={() => setFornecedorId(f.id)} />
+                <Chip key={f.id} rotulo={f.name} ativo={fornecedorId === f.id} onPress={() => (setFornecedorId(f.id), limpar('supplier'))} />
               ))}
           </View>
           {erros.supplier ? (
@@ -297,9 +299,9 @@ export default function NovaCompra() {
               <Chip key={f} rotulo={f} ativo={pagamento === f} onPress={() => setPagamento(f)} />
             ))}
           </View>
-          {credito ? <Campo rotulo="Parcelas" keyboardType="number-pad" value={parcelas} onChangeText={setParcelas} erro={erros.installments} /> : null}
-          <Campo rotulo="Data da compra" keyboardType="number-pad" value={comprada} onChangeText={(t) => setComprada(mascararData(t))} placeholder="25/12/2026" erro={erros.date} />
-          <Campo rotulo="Vencimento (opcional)" keyboardType="number-pad" value={venc} onChangeText={(t) => setVenc(mascararData(t))} placeholder="25/12/2026" erro={erros.due} />
+          {credito ? <Campo rotulo="Parcelas" keyboardType="number-pad" value={parcelas} onChangeText={(t) => (setParcelas(t), limpar('installments'))} erro={erros.installments} /> : null}
+          <Campo rotulo="Data da compra" keyboardType="number-pad" value={comprada} onChangeText={(t) => (setComprada(mascararData(t)), limpar('date'))} placeholder="25/12/2026" erro={erros.date} />
+          <Campo rotulo="Vencimento (opcional)" keyboardType="number-pad" value={venc} onChangeText={(t) => (setVenc(mascararData(t)), limpar('due'))} placeholder="25/12/2026" erro={erros.due} />
         </View>
 
         <View className="gap-1">

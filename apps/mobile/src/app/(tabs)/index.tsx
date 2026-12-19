@@ -189,7 +189,7 @@ export default function Inicio() {
               <Indicador largura={largura} rotulo="A receber (fiado)" valor={formatBRL(m.receivableCents)} icone={Wallet}>
                 <Pressable accessibilityRole="link" onPress={() => router.push(rota('/receber'))}>
                   <Texto v="legenda" cor="indigo" peso={500}>
-                    Ver quem deve
+                    Em aberto hoje, não só do mês · ver quem deve
                   </Texto>
                 </Pressable>
               </Indicador>
