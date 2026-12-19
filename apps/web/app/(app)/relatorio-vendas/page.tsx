@@ -26,7 +26,7 @@ export default function SalesReportPage() {
 
   const { data: melhores = [] } = useBestCustomers(range.from, range.to, 5);
 
-  const series = useMemo(() => (s?.byPeriod ?? []).map((p) => ({ label: label(p.period, group === "day"), value: p.totalCents })), [s, group]);
+  const series = useMemo(() => (s?.byPeriod ?? []).map((p) => ({ label: label(p.period, group === "day"), value: p.totalCents / 100 })), [s, group]);
 
   if (isLoading) return <PageSkeleton />;
   if (isError || !s) return <LoadError message={errorText(error)} onRetry={() => void refetch()} />;
@@ -90,7 +90,7 @@ export default function SalesReportPage() {
           <Card className="p-5">
             <CardHeader title="Por forma de pagamento" subtitle={`${dateBR(fromInputDate(range.from))} a ${dateBR(fromInputDate(range.to))}`} />
             <div className="mt-5">
-              <HBars data={s.byMethod.map((m) => ({ label: PAYMENT_METHOD_LABELS[m.method] ?? m.method, value: m.amountCents }))} height={Math.max(120, s.byMethod.length * 56)} formatter={money} />
+              <HBars data={s.byMethod.map((m) => ({ label: PAYMENT_METHOD_LABELS[m.method] ?? m.method, value: m.amountCents / 100 }))} height={Math.max(120, s.byMethod.length * 56)} formatter={money} />
             </div>
           </Card>
           <Card className="p-5 xl:col-span-3">

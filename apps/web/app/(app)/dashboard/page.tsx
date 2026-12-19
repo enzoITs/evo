@@ -6,7 +6,7 @@ import { deltaPercent, vocabLabel } from "@evo/core";
 import { useDashboardMetrics, useFeature, useModules, usePermissions, useVocab } from "@evo/data";
 import { useAuth } from "@/lib/store/auth";
 import { usePeriod } from "@/lib/insights";
-import { MONTHS, MONTHS_SHORT, brl, capitalize, cn, firstName, greeting, int, moneyCompact, pct } from "@/lib/format";
+import { MONTHS, MONTHS_SHORT, brl, capitalize, cn, firstName, greeting, int, pct } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CountUp, EmptyState, PageSkeleton, ProgressBar, Stagger, StaggerItem, TwoTone } from "@/components/ui/primitives";
 import { ToneProvider } from "@/components/ui/tone";
@@ -144,7 +144,7 @@ export default function DashboardPage() {
               {d.yearTotalCents === 0 ? (
                 <EmptyState illustration="chart" title="Nenhuma venda neste ano" description="Registre a primeira venda e o gráfico começa a se desenhar." action={<Button variant="secondary" href="/vendas?nova=1">Registrar venda</Button>} />
               ) : (
-                <MonthBars data={d.yearByMonth.map((v, i) => ({ label: MONTHS_SHORT[i], value: v }))} selected={month} onSelect={(i) => setPeriod(i, year)} height={320} formatter={(v) => moneyCompact(v / 100)} />
+                <MonthBars data={d.yearByMonth.map((v, i) => ({ label: MONTHS_SHORT[i], value: v / 100 }))} selected={month} onSelect={(i) => setPeriod(i, year)} height={320} />
               )}
             </div>
           </Card>

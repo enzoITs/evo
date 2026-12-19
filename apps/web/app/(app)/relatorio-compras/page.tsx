@@ -24,7 +24,7 @@ export default function PurchasesReportPage() {
   const group = groupFor(range.from, range.to);
   const { data: s, isLoading, isError, error, refetch } = usePurchasesSummary(range.from, range.to, group);
 
-  const series = useMemo(() => (s?.byPeriod ?? []).map((p) => ({ label: label(p.period, group === "day"), value: p.totalCents })), [s, group]);
+  const series = useMemo(() => (s?.byPeriod ?? []).map((p) => ({ label: label(p.period, group === "day"), value: p.totalCents / 100 })), [s, group]);
 
   if (isLoading) return <PageSkeleton />;
   if (isError || !s) return <LoadError message={errorText(error)} onRetry={() => void refetch()} />;
@@ -79,7 +79,7 @@ export default function PurchasesReportPage() {
           <Card className="p-5">
             <CardHeader title="Por fornecedor" />
             <div className="mt-5">
-              <HBars data={s.bySupplier.map((f) => ({ label: f.name, value: f.totalCents }))} height={Math.max(120, s.bySupplier.length * 56)} formatter={money} />
+              <HBars data={s.bySupplier.map((f) => ({ label: f.name, value: f.totalCents / 100 }))} height={Math.max(120, s.bySupplier.length * 56)} formatter={money} />
             </div>
           </Card>
         </div>
