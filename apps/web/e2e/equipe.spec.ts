@@ -9,27 +9,28 @@ test("equipe: folha do mês e recibo público", async ({ page, browser }) => {
   await ligarModulo(page, "Equipe e folha");
 
   await page.goto("/equipe");
-  await page.getByRole("button", { name: "Nova pessoa" }).first().click();
+  await page.getByRole("button", { name: "Novo funcionário" }).click();
   const form = page.getByRole("dialog");
   await form.getByLabel("Nome").fill("João da Silva");
   await form.getByLabel("Função").fill("Atendente");
   // Dados errados: o aviso aponta o campo (teste da web, EQP-04) e some quando o campo é corrigido
-  await form.getByLabel("Comissão (%)").fill("150");
+  await form.getByLabel("Comissão sobre vendas (%)").fill("150");
   await form.getByLabel("Dia do pagamento").fill("45");
-  await form.getByRole("button", { name: "Salvar" }).click();
-  await expect(form.getByText("Informe o salário.")).toBeVisible();
-  await expect(form.getByText("A comissão vai de 0 a 100%.")).toBeVisible();
-  await expect(form.getByText("O dia do pagamento vai de 1 a 31.")).toBeVisible();
-  await form.getByLabel("Comissão (%)").fill("0");
+  await form.getByRole("button", { name: "Cadastrar" }).click();
+  await expect(form.getByText("Diga o valor", { exact: true })).toBeVisible();
+  await expect(form.getByText("De 0 a 100", { exact: true })).toBeVisible();
+  await expect(form.getByText("De 1 a 31", { exact: true })).toBeVisible();
+  await form.getByLabel("Comissão sobre vendas (%)").fill("0");
   await form.getByLabel("Dia do pagamento").fill("5");
-  await expect(form.getByText("A comissão vai de 0 a 100%.")).toHaveCount(0);
-  await form.getByLabel("Salário").fill("2000");
-  await form.getByRole("button", { name: "Salvar" }).click();
-  await expect(page.getByText("Pessoa salva")).toBeVisible({ timeout: 15_000 });
+  await expect(form.getByText("De 0 a 100", { exact: true })).toHaveCount(0);
+  await form.getByLabel("Salário do mês").fill("2000");
+  await form.getByRole("button", { name: "Cadastrar" }).click();
+  await expect(page.getByText("Funcionário cadastrado")).toBeVisible({ timeout: 15_000 });
 
-  await page.getByRole("tab", { name: "Folha" }).click();
-  await expect(page.getByRole("cell", { name: "João da Silva" })).toBeVisible();
-  await page.getByRole("button", { name: "Calcular" }).click();
+  await page.getByRole("button", { name: "Preparar pagamento" }).first().click();
+  const pagar = page.getByRole("dialog");
+  await expect(pagar.getByText(/R\$\s?2\.000,00/).last()).toBeVisible();
+  await pagar.getByRole("button", { name: "Colocar na agenda" }).click();
   await page.getByRole("button", { name: "Marcar como pago" }).click({ timeout: 15_000 });
   await expect(page.getByText("Marcado como pago")).toBeVisible({ timeout: 15_000 });
 

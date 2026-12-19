@@ -18,17 +18,16 @@ test("venda mostra o saldo real do estoque, acima de 10 e depois de uma entrada"
 
   // Entrada de 5: o saldo vai a 20
   await page.goto("/estoque");
-  await page.getByRole("row", { name: /Camiseta saldo/ }).getByRole("button", { name: /Entrada/ }).click();
-  const entrada = page.getByRole("dialog", { name: "Entrada de estoque" });
+  await page.getByRole("row", { name: /Camiseta saldo/ }).getByRole("button", { name: "Dar entrada em Camiseta saldo" }).click();
+  const entrada = page.getByRole("dialog");
   // O campo começa vazio (não "0") e número gigante vira aviso no campo (teste da web, EST-09/10)
-  await expect(entrada.getByLabel("Quantidade que chegou")).toHaveValue("");
-  await entrada.getByLabel("Quantidade que chegou").fill("99999999999999");
-  await entrada.getByRole("button", { name: "Registrar entrada" }).click();
+  await expect(entrada.getByLabel("Quantidade")).toHaveValue("");
+  await entrada.getByLabel("Quantidade").fill("99999999999999");
+  await entrada.getByRole("button", { name: "Salvar movimentação" }).click();
   await expect(entrada.getByText("No máximo 9.999.999")).toBeVisible();
-  await entrada.getByLabel("Quantidade que chegou").fill("5");
-  await entrada.getByRole("button", { name: "Registrar entrada" }).click();
-  await expect(page.getByText("Entrada registrada")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("row", { name: /Camiseta saldo/ })).toContainText("20 un");
+  await entrada.getByLabel("Quantidade").fill("5");
+  await entrada.getByRole("button", { name: "Salvar movimentação" }).click();
+  await expect(page.getByRole("row", { name: /Camiseta saldo/ })).toContainText("20 un", { timeout: 15_000 });
 
   // Na venda: o saldo da lista e o da linha do item são os mesmos do Estoque
   await page.goto("/vendas?nova=1");

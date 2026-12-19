@@ -1,44 +1,72 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, X } from "lucide-react";
 import { useUI } from "@/lib/store/ui";
 import { ProgressBar } from "@/components/ui/primitives";
 import { confetti } from "@/components/ui/Confetti";
 import { cn } from "@/lib/format";
-import { useFeature, useFirstSteps, usePermissions, type FirstSteps } from "@evo/data";
+import { useBusinessProfile, useCashSessions, useEmployees, useFeature, useFirstSteps, useModules, usePermissions, useVocab, type FirstSteps } from "@evo/data";
 
-const ITEMS: { id: keyof FirstSteps; label: string; href: string; time: string }[] = [
-  { id: "produto", label: "Cadastrar um produto", href: "/produtos?novo=1", time: "20 s" },
-  { id: "cliente", label: "Cadastrar um cliente", href: "/clientes?novo=1", time: "30 s" },
-  { id: "venda", label: "Registrar a primeira venda", href: "/vendas?nova=1", time: "1 min" },
-  { id: "fornecedor", label: "Cadastrar um fornecedor", href: "/fornecedores?novo=1", time: "30 s" },
-];
+type Step = keyof FirstSteps | "funcionario" | "caixa";
+type Item = { id: Step; label: string; href: string; time: string };
+
+/** Os 3 primeiros são iguais para todo mundo; o 4º depende do perfil do negócio e dos módulos ligados */
+function useItems(): Item[] {
+  const vocab = useVocab();
+  const { data: profile } = useBusinessProfile();
+  const { modules } = useModules();
+  return useMemo(() => {
+    const pains = profile?.pains ?? [];
+    const items: Item[] = [
+      { id: "produto", label: `Cadastrar um ${vocab.product}`, href: "/produtos?novo=1", time: "20 s" },
+      { id: "cliente", label: `Cadastrar um ${vocab.customer}`, href: "/clientes?novo=1", time: "30 s" },
+      { id: "venda", label: "Registrar a primeira venda", href: "/vendas?nova=1", time: "1 min" },
+    ];
+    const team = pains.includes("team") || (!!profile?.teamSize && profile.teamSize !== "solo");
+    if (team && modules.includes("payroll")) items.push({ id: "funcionario", label: "Cadastrar um funcionário", href: "/equipe?novo=1", time: "40 s" });
+    else if ((pains.includes("profit") || profile?.salesChannels.includes("counter")) && modules.includes("cash")) items.push({ id: "caixa", label: "Abrir o caixa do dia", href: "/caixa?abrir=1", time: "15 s" });
+    else if (modules.includes("purchases")) items.push({ id: "fornecedor", label: "Cadastrar um fornecedor", href: "/fornecedores?novo=1", time: "30 s" });
+    return items;
+  }, [vocab, profile, modules]);
+}
+
+/** Marca pelo que já existe no banco, então vale em qualquer aparelho. `null` = módulo desligado. */
+function useDone(): Record<Step, boolean | null> | null {
+  const { data: first } = useFirstSteps();
+  const { data: employees } = useEmployees();
+  const { data: cash } = useCashSessions();
+  return first ? { ...first, funcionario: !!employees?.length, caixa: !!cash?.length } : null;
+}
 
 /** "Primeiros passos": recolhível, marca sozinho, comemora ao completar */
 export function Checklist() {
-  const { data: passos } = useFirstSteps();
+  const all = useItems();
+  const passos = useDone();
   const collapsed = useUI((s) => s.checklistCollapsed);
   const hidden = useUI((s) => s.checklistHidden);
   const set = useUI((s) => s.set);
   const { isOwner } = usePermissions();
   const deluxe = useFeature("implantacao") && isOwner;
   // Só os passos dos módulos ligados; o que já existe no banco conta como feito.
-  const items = ITEMS.filter((i) => passos?.[i.id] != null);
+  const items = all.filter((i) => passos?.[i.id] != null);
   const done = items.filter((i) => passos?.[i.id]).length;
   const complete = items.length > 0 && done === items.length;
   const ref = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
   const celebrated = useRef(complete);
 
   useEffect(() => {
+    if (done > 0 && !complete) started.current = true;
     if (complete && !celebrated.current) {
       celebrated.current = true;
+      if (!started.current) return;
       const r = ref.current?.getBoundingClientRect();
       if (r) confetti(r.left + r.width / 2, r.top + 40);
     }
-  }, [complete]);
+  }, [complete, done]);
 
   if (hidden || !passos || items.length === 0) return null;
 
@@ -115,7 +143,7 @@ export function Checklist() {
               );
             })}
             {deluxe && (
-              <li className="sm:col-span-2 xl:col-span-4">
+              <li className="sm:col-span-2 lg:col-span-full">
                 <Link href="/implantacao" className="group flex items-center gap-3 rounded-[14px] border border-indigo/30 bg-lav-clara/60 px-3.5 py-3 text-[14px] text-ink hover:border-indigo/60">
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">Deluxe: roteiro de implantação</span>
