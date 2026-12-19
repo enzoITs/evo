@@ -133,7 +133,8 @@ export const MAX_CENTS = 9_999_999_999;
 export const MAX_CENTS_MESSAGE = 'No máximo R$ 99.999.999,99';
 
 const centsRule = (msg: string) =>
-  z.number({ message: msg }).int().min(0, 'O valor não pode ser negativo').max(MAX_CENTS, MAX_CENTS_MESSAGE);
+  // O limite vem antes do "inteiro": número gigante deixa de ser inteiro seguro e, sem isso, mostraria a mensagem de campo vazio.
+  z.number({ message: msg }).max(MAX_CENTS, MAX_CENTS_MESSAGE).min(0, 'O valor não pode ser negativo').int();
 
 export const productSchema = z
   .object({

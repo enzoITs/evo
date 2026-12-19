@@ -199,7 +199,7 @@ function ClientsInner() {
                     <SortHeader label="Cliente" active={key === "name"} dir={dir} onClick={() => toggle("name")} className="pl-5" />
                     <Th>Telefone</Th>
                     <SortHeader label="Cidade" active={key === "city"} dir={dir} onClick={() => toggle("city")} className="hidden xl:table-cell" />
-                    <Th className="hidden xl:table-cell">Documento</Th>
+                    <Th className="hidden 2xl:table-cell">Documento</Th>
                     {funnel && <Th>Etapa</Th>}
                     {history && <SortHeader label="Total comprado" active={key === "total"} dir={dir} onClick={() => toggle("total")} align="right" />}
                     <Th className="pr-5">
@@ -232,7 +232,7 @@ function ClientsInner() {
                         </td>
                         <td className={cn(tdClass, "t-data whitespace-nowrap text-[13px] text-ink")}>{c.phone ? mascararTelefone(c.phone) : "—"}</td>
                         <td className={cn(tdClass, "hidden whitespace-nowrap text-ink xl:table-cell")}>{c.address.city || "—"}</td>
-                        <td className={cn(tdClass, "t-data hidden whitespace-nowrap text-[13px] text-ink-soft xl:table-cell")}>{formatDocument(c.document) || "—"}</td>
+                        <td className={cn(tdClass, "t-data hidden whitespace-nowrap text-[13px] text-ink-soft 2xl:table-cell")}>{formatDocument(c.document) || "—"}</td>
                         {funnel && (
                           <td className={tdClass}>
                             <Badge tone={stageTone(c.stage)} dot>

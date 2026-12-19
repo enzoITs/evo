@@ -70,9 +70,9 @@ export default async function OrcamentoPage({ params }: { params: Promise<{ codi
                   {i.description}
                   {i.discount_cents > 0 && <span className="block text-[12px] text-ink-soft">desconto {brl(i.discount_cents)}</span>}
                 </td>
-                <td className="t-data py-2.5 text-right text-[13px]">{formatQuantity(i.quantity)}</td>
-                <td className="t-data py-2.5 text-right text-[13px]">{brl(i.unit_price_cents)}</td>
-                <td className="t-data py-2.5 text-right text-[13px]">{brl(i.total_cents)}</td>
+                <td className="t-data py-2.5 text-right text-[13px] text-ink">{formatQuantity(i.quantity)}</td>
+                <td className="t-data py-2.5 text-right text-[13px] text-ink">{brl(i.unit_price_cents)}</td>
+                <td className="t-data py-2.5 text-right text-[13px] text-ink">{brl(i.total_cents)}</td>
               </tr>
             ))}
           </tbody>

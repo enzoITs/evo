@@ -39,12 +39,13 @@ describe('orçamentos', () => {
     expect(receiptWhatsAppMessage({ companyName: 'Loja', number: 9, totalCents: 100, url: 'u' }).startsWith('Olá!')).toBe(true);
   });
 
-  it('cancelado pela loja tem nome próprio e não se envia mais', () => {
+  it('cancelado pela loja ou recusado pelo cliente não se envia mais', () => {
     expect(QUOTE_STATUS_LABEL.canceled).toBe('Cancelado');
     expect(quoteCanBeShared('canceled')).toBe(false);
     expect(quoteCanBeShared('draft')).toBe(false);
     expect(quoteCanBeShared('sent')).toBe(true);
-    expect(quoteCanBeShared('declined')).toBe(true);
+    expect(quoteCanBeShared('declined')).toBe(false);
+    expect(quoteCanBeShared('approved')).toBe(true);
     expect(quoteEffectiveStatus('canceled', '2026-01-01', '2026-12-12')).toBe('canceled');
   });
 });

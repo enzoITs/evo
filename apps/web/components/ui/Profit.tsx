@@ -5,7 +5,8 @@ import { useTone } from "./tone";
 
 /** 60% · 37,5% · -12% (uma casa só quando precisa) */
 export function profitPct(v: number) {
-  const r = Math.round(v * 10) / 10;
+  // "+ 0" troca o -0 por 0: margem de -0,04% aparecia como "-0%".
+  const r = Math.round(v * 10) / 10 + 0;
   return `${r.toLocaleString("pt-BR", { minimumFractionDigits: Number.isInteger(r) ? 0 : 1, maximumFractionDigits: 1 })}%`;
 }
 
