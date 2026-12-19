@@ -30,6 +30,18 @@ export const signupSchema = z.object({
 });
 export type SignupValues = z.input<typeof signupSchema>;
 
+/** Código de 6 dígitos do e-mail de confirmação; aceita colar com espaço ou traço (ex.: "123 456"). */
+export const verifyCodeSchema = z.object({
+  code: z
+    .string()
+    .transform(apenasDigitos)
+    .refine((v) => v.length === 6, 'Digite os 6 números que enviamos por e-mail'),
+});
+export type VerifyCodeValues = z.input<typeof verifyCodeSchema>;
+
+/** Segundos de espera entre um reenvio e outro do código (igual ao `max_frequency` do Supabase Auth). */
+export const REENVIO_CODIGO_SEGUNDOS = 60;
+
 export const resetRequestSchema = z.object({ email: emailRule });
 export type ResetRequestValues = z.input<typeof resetRequestSchema>;
 
@@ -67,7 +79,13 @@ export function mensagemErroAuth(
     return 'E-mail ou senha incorretos. Confira e tente de novo, ou use “Esqueci a senha”.';
   }
   if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) {
-    return 'Falta confirmar seu e-mail. Abra a mensagem que enviamos e clique no link.';
+    return 'Falta confirmar seu e-mail. Digite o código que enviamos ou toque no botão da mensagem.';
+  }
+  if (code === 'otp_expired' || msg.includes('expired')) {
+    return 'Esse código ou link venceu ou já foi usado. Peça outro código.';
+  }
+  if (code === 'invalid_otp' || (msg.includes('invalid') && msg.includes('token'))) {
+    return 'Código incorreto. Confira os 6 números do e-mail e tente de novo.';
   }
   if (code === 'user_already_exists' || msg.includes('already registered')) {
     return 'Esse e-mail já tem conta. Entre com ele ou use outro.';
@@ -75,11 +93,10 @@ export function mensagemErroAuth(
   if (code === 'weak_password' || msg.includes('password should')) {
     return 'Essa senha é fraca. Use pelo menos 8 caracteres, misturando letras e números.';
   }
-  if (
-    code === 'over_email_send_rate_limit' ||
-    code === 'over_request_rate_limit' ||
-    erro?.status === 429
-  ) {
+  if (code === 'over_email_send_rate_limit' || msg.includes('only request this after')) {
+    return 'Espere alguns segundos para pedir outro código.';
+  }
+  if (code === 'over_request_rate_limit' || erro?.status === 429) {
     return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
   }
   if (code === 'same_password' || msg.includes('different from the old password')) {

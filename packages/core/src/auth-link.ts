@@ -1,7 +1,9 @@
 export interface AuthLink {
   accessToken: string | null;
   refreshToken: string | null;
-  /** "recovery" no link de "Esqueci a senha". */
+  /** Código do link de confirmação de e-mail (`/confirmar?token_hash=…&type=signup`). */
+  tokenHash: string | null;
+  /** "recovery" no link de "Esqueci a senha"; "signup" no de confirmação de e-mail. */
   type: string | null;
   /** Texto de erro devolvido pelo Supabase (link vencido, por exemplo). */
   error: string | null;
@@ -23,7 +25,8 @@ export function parseAuthLink(url: string): AuthLink | null {
   }
   const accessToken = params.get('access_token');
   const refreshToken = params.get('refresh_token');
+  const tokenHash = params.get('token_hash');
   const error = params.get('error_description') ?? params.get('error');
-  if (!accessToken && !refreshToken && !error) return null;
-  return { accessToken, refreshToken, type: params.get('type'), error };
+  if (!accessToken && !refreshToken && !tokenHash && !error) return null;
+  return { accessToken, refreshToken, tokenHash, type: params.get('type'), error };
 }
