@@ -72,7 +72,7 @@ export function ModulesCard() {
                   role="switch"
                   aria-checked={on}
                   aria-label={`${m.label}: ${on ? "ligado" : "desligado"}`}
-                  disabled={!isOwner || blocked || setModule.isPending}
+                  disabled={!isOwner || blocked}
                   onClick={() => toggle(m.key, !on)}
                   className={cn(
                     "relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-45",

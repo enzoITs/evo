@@ -23,6 +23,22 @@ test("ligar e desligar um módulo muda o menu", async ({ page }) => {
   await expect(menu(page).getByRole("link", { name: "Funil de clientes" })).toHaveCount(0, { timeout: 15_000 });
 });
 
+test("cliques seguidos em dois módulos: nenhum se perde", async ({ page }) => {
+  await contaComEmpresa(page, unique(), "Loja dos Cliques");
+  await page.goto("/configuracoes");
+  await expect(chave(page, "Funil de clientes")).toBeEnabled();
+
+  // sem esperar a resposta do primeiro (CFG-02 do teste da web)
+  await chave(page, "Funil de clientes").click();
+  await chave(page, "Compras e fornecedores").click();
+  await expect(chave(page, "Funil de clientes")).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
+  await expect(chave(page, "Compras e fornecedores")).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
+
+  await page.reload();
+  await expect(chave(page, "Funil de clientes")).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
+  await expect(chave(page, "Compras e fornecedores")).toHaveAttribute("aria-checked", "true");
+});
+
 test("módulo com dependência não liga sem o outro e não desliga enquanto é usado", async ({ page }) => {
   await contaComEmpresa(page, unique(), "Loja das Dependências");
   await page.goto("/configuracoes");

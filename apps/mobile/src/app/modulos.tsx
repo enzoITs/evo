@@ -41,7 +41,7 @@ export default function Modulos() {
               const dica = falta.length ? `Ligue antes: ${falta.map((f) => f.label).join(', ')}` : dependentes.length ? `Em uso por: ${dependentes.map((d) => d.label).join(', ')}` : SO_NA_WEB.has(m.key) ? `${m.description} Por enquanto, só no Evo pelo computador.` : m.description;
               return (
                 <View key={m.key} className={i > 0 ? 'border-t border-line-light' : ''}>
-                  <Interruptor rotulo={m.label} dica={dica} valor={ligado} desabilitado={!dono || bloqueado || mudar.isPending} onChange={(v) => alternar(m.key, v)} />
+                  <Interruptor rotulo={m.label} dica={dica} valor={ligado} desabilitado={!dono || bloqueado} onChange={(v) => alternar(m.key, v)} />
                 </View>
               );
             })}
