@@ -89,7 +89,8 @@ export function useSetMyUnit() {
   const companyId = active?.id ?? null;
   return useMutation({
     mutationFn: async (unitId: string | null) => {
-      const { error } = await client.rpc('set_my_unit', { p_company: companyId!, p_unit: unitId });
+      // null = todas as unidades (o SQL aceita); o gerador de tipos não marca parâmetro anulável.
+      const { error } = await client.rpc('set_my_unit', { p_company: companyId!, p_unit: unitId as string });
       if (error) fail(error);
     },
     onSuccess: () => qc.invalidateQueries(),
