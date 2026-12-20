@@ -72,7 +72,17 @@ function Corpo({ aberta, aoFechar, aoSair, titulo, descricao, children, rodape, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberta, alturaTela, reduzir, y]);
 
-  const estiloFolha = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() + teclado.height.get() }] }));
+  // Com o teclado aberto, a folha encolhe acima dele em vez de subir inteira: subir empurrava o topo para fora
+  // da tela e o campo focado (o nome, no alto, ou a comissão, embaixo) ficava escondido. `teclado.height` é
+  // negativo com o teclado aberto.
+  const estiloFolha = useAnimatedStyle(() => {
+    const acimaDoTeclado = -teclado.height.get();
+    return {
+      bottom: acimaDoTeclado,
+      ...(cheia ? {} : { maxHeight: alturaTela - insets.top - 24 - acimaDoTeclado }),
+      transform: [{ translateY: y.get() }],
+    };
+  });
   const estiloFundo = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [0, alturaTela], [1, 0], 'clamp') }));
 
   const arrastar = Gesture.Pan()
@@ -98,8 +108,7 @@ function Corpo({ aberta, aoFechar, aoSair, titulo, descricao, children, rodape, 
             position: 'absolute',
             left: 0,
             right: 0,
-            bottom: 0,
-            ...(cheia ? { top: insets.top + 12 } : { maxHeight: alturaTela - insets.top - 24 }),
+            ...(cheia ? { top: insets.top + 12 } : {}),
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
             borderTopWidth: escura ? 1 : 0,
