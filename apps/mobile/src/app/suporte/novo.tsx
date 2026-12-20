@@ -4,10 +4,12 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useRouter } from 'expo-router';
 import { Paperclip } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
+import { rota } from '@/lib/ir';
+import { voltar } from '@/lib/voltar';
 import { Page } from '@/ui/casca/Page';
-import { Botao, Campo, Texto } from '@/ui/evo';
+import { Botao, Campo, Texto, avisar } from '@/ui/evo';
 
 /** Abrir chamado no app (F4 T12). */
 export default function NovoChamado() {
@@ -76,8 +78,8 @@ export default function NovoChamado() {
             abrir.mutate(
               { subject: assunto, description: descricao, attachment: anexo },
               {
-                onSuccess: () => router.back(),
-                onError: (e) => Alert.alert('Não deu certo', e.message),
+                onSuccess: () => (avisar('Chamado aberto', { detalhe: 'A resposta aparece aqui e no sino.' }), voltar(router, rota('/suporte'))),
+                onError: (e) => avisar('Não deu certo', { detalhe: e.message, tom: 'erro' }),
               },
             );
           }}

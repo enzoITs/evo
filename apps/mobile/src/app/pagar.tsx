@@ -1,11 +1,10 @@
 import { PAYABLE_STATUS_LABEL, formatBRL, formatDate, isoDay, isoFromBR, mascararData, payableDueText, payableStatus, payableTotals, type PayableStatus } from '@evo/core';
 import { useAccountsPayable, useAddPayable, useFeature, useMarkAccountPaid, useModules, usePermissions, type Payable } from '@evo/data';
-import { useRouter } from 'expo-router';
 import { CheckCheck, Plus, WalletCards } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { rota } from '@/lib/ir';
+import { TelaBloqueada } from '@/ui/casca/Liberar';
 import { Page } from '@/ui/casca/Page';
 import { PageLista } from '@/ui/casca/PageLista';
 import { Aviso, Botao, Campo, CampoMoeda, Confirmar, Deslizavel, ErroTela, Linha, ListaSkeleton, Selo, Sheet, Texto, Vazio, type TomSelo } from '@/ui/evo';
@@ -14,7 +13,6 @@ const TOM: Record<PayableStatus, TomSelo> = { paid: 'sucesso', overdue: 'erro', 
 
 /** Contas a pagar: plano Completo, só o dono. */
 export default function Pagar() {
-  const router = useRouter();
   const permitido = useFeature('contas-pagar');
   const { isOwner } = usePermissions();
   // Contas lançadas e compras ainda não pagas, na mesma lista e nos mesmos totais (P2).
@@ -37,12 +35,7 @@ export default function Pagar() {
         <Vazio icone={WalletCards} titulo="Só o dono vê as contas" texto="Peça ao dono da empresa para lançar e acompanhar." />
       </Page>
     );
-  if (!permitido)
-    return (
-      <Page titulo="Contas a pagar" voltar>
-        <Vazio icone={WalletCards} titulo="Faz parte do plano Completo" texto="Lance aluguel, fornecedores e boletos e veja o que vence primeiro." acao={<Botao titulo="Ver planos" onPress={() => router.push(rota('/planos'))} />} />
-      </Page>
-    );
+  if (!permitido) return <TelaBloqueada titulo="Contas a pagar" recurso="contas-pagar" />;
 
   const t = payableTotals(data, hoje);
   const ordem = [...data].sort((a, b) => Number(!!a.paidAt) - Number(!!b.paidAt) || a.dueOn.localeCompare(b.dueOn));
@@ -121,9 +114,10 @@ export default function Pagar() {
       />
       <Sheet aberta={aberto} aoFechar={() => setAberto(false)} titulo="Nova conta">
         <View className="gap-3 pb-2">
-          <Campo rotulo="O que é" placeholder="Ex.: Aluguel" value={descricao} onChangeText={setDescricao} />
-          <CampoMoeda rotulo="Valor" valor={valor} onChange={setValor} />
-          <Campo rotulo="Vencimento" placeholder="25/12/2026" keyboardType="number-pad" value={vence} onChangeText={(t) => setVence(mascararData(t))} />
+          {/* O aviso de erro some assim que a pessoa mexe num campo (teste da web). */}
+          <Campo rotulo="O que é" placeholder="Ex.: Aluguel" value={descricao} onChangeText={(t) => (setDescricao(t), setErro(''))} />
+          <CampoMoeda rotulo="Valor" valor={valor} onChange={(v) => (setValor(v), setErro(''))} />
+          <Campo rotulo="Vencimento" placeholder="25/12/2026" keyboardType="number-pad" value={vence} onChangeText={(t) => (setVence(mascararData(t)), setErro(''))} />
           {erro ? <Aviso tom="erro" texto={erro} /> : null}
           <Botao titulo="Lançar" cheio tamanho="lg" onPress={() => void lancar()} carregando={adicionar.isPending} />
         </View>
