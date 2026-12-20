@@ -12,5 +12,8 @@ Data: 06/12/2026
 ## Configuração exigida no projeto Supabase remoto
 Site URL = domínio do app; Redirect URLs com `https://<domínio>/**`, `https://*.vercel.app/**` e `evo://**`; confirmação de e-mail ligada; senha mínima 8; SMTP próprio antes de abrir para clientes (limite do SMTP padrão é baixo).
 
+## Atualização (19/12/2026)
+A confirmação de e-mail por código e link e o envio pelo Resend (SMTP próprio) foram implementados na [ADR 0037](0037-verificacao-de-email-com-codigo-e-resend.md); a recuperação de senha continua pelo link `evo://nova-senha`.
+
 ## Pendências
 O fluxo de recuperação por deep link foi validado só no navegador (Expo web) e por testes do parser; falta testar em aparelho Android/emulador (build EAS, T8).
