@@ -36,7 +36,7 @@ test("dono convida um funcionário novo por e-mail: ele define a senha, aceita e
 
   // a pessoa recebe o e-mail de convite, define a senha e aceita
   const staff = await novaPagina(browser);
-  await staff.goto(await linkDoEmail(staffEmail, /invite|convite/i));
+  await staff.goto(await linkDoEmail(staffEmail, /invite|convid/i));
   await expect(staff).toHaveURL(/\/nova-senha/, { timeout: 20_000 });
   await staff.getByLabel("Senha nova").fill(SENHA);
   await staff.getByLabel("Repita a senha").fill(SENHA);

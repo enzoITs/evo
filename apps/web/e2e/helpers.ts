@@ -25,8 +25,42 @@ export async function linkDoEmail(para: string, assunto?: RegExp): Promise<strin
   throw new Error(`Nenhum e-mail chegou para ${para}`);
 }
 
-/** Cadastro pela tela. Termina em /empresa (primeiro acesso, sem empresa ainda). */
-export async function cadastrar(page: Page, email: string, nome = "Maria Souza") {
+/** Espera chegar um e-mail para o endereço com esse assunto (serve para avisos sem link). */
+export async function chegouEmail(para: string, assunto: RegExp): Promise<boolean> {
+  for (let i = 0; i < 30; i++) {
+    const busca = await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${para}`)}`);
+    const { messages } = (await busca.json()) as { messages: { Subject: string }[] };
+    if (messages.some((m) => assunto.test(m.Subject))) return true;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+
+/** Código de 6 dígitos do e-mail de confirmação (o mais recente para esse endereço). */
+export async function codigoDoEmail(para: string, depoisDe = 0): Promise<string> {
+  for (let i = 0; i < 40; i++) {
+    const busca = await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${para} subject:"código"`)}`);
+    const { messages } = (await busca.json()) as { messages: { ID: string; Created: string }[] };
+    const msg = messages.find((m) => new Date(m.Created).getTime() > depoisDe);
+    if (msg) {
+      const corpo = (await (await fetch(`${mailpit}/api/v1/message/${msg.ID}`)).json()) as { HTML: string };
+      const m = corpo.HTML.match(/>\s*(\d{6})\s*</);
+      if (m?.[1]) return m[1];
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`Nenhum código chegou para ${para}`);
+}
+
+/** Digita o código do e-mail no passo "Confirme seu e-mail" e confirma. */
+export async function digitarCodigo(page: Page, email: string, depoisDe = 0) {
+  const codigo = await codigoDoEmail(email, depoisDe);
+  await page.getByLabel("Código").fill(codigo);
+  await page.getByRole("button", { name: /confirmar e-mail/i }).click();
+}
+
+/** Cadastro pela tela, parando no passo "Confirme seu e-mail" (a conta existe, mas ainda sem sessão). */
+export async function cadastrarSemConfirmar(page: Page, email: string, nome = "Maria Souza") {
   await page.goto("/cadastro");
   await page.getByLabel("Seu nome").fill(nome);
   await page.getByLabel(/negócio/i).fill("Loja da Maria");
@@ -35,6 +69,14 @@ export async function cadastrar(page: Page, email: string, nome = "Maria Souza")
   await page.getByLabel("Senha", { exact: true }).fill(SENHA);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: /criar minha conta/i }).click();
+  await expect(page.getByLabel("Código")).toBeVisible({ timeout: 20_000 });
+}
+
+/** Cadastro pela tela e confirmação do e-mail pelo código. Termina em /empresa (primeiro acesso, sem empresa ainda). */
+export async function cadastrar(page: Page, email: string, nome = "Maria Souza") {
+  const antes = Date.now() - 2_000;
+  await cadastrarSemConfirmar(page, email, nome);
+  await digitarCodigo(page, email, antes);
   await expect(page).toHaveURL(/\/(empresa|dashboard)/, { timeout: 20_000 });
 }
 

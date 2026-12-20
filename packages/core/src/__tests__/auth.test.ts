@@ -61,12 +61,36 @@ describe('força da senha e mensagens', () => {
   });
 });
 
-import { parseAuthLink } from '..';
+import { REENVIO_CODIGO_SEGUNDOS, parseAuthLink, verifyCodeSchema } from '..';
+
+describe('código de confirmação do e-mail', () => {
+  it('aceita 6 dígitos, com espaço ou traço', () => {
+    expect(verifyCodeSchema.parse({ code: '123456' }).code).toBe('123456');
+    expect(verifyCodeSchema.parse({ code: ' 123 456 ' }).code).toBe('123456');
+    expect(verifyCodeSchema.parse({ code: '123-456' }).code).toBe('123456');
+  });
+  it('recusa código curto, longo ou com letras', () => {
+    for (const code of ['', '12345', '1234567', 'abcdef']) {
+      const r = verifyCodeSchema.safeParse({ code });
+      expect(r.success).toBe(false);
+    }
+  });
+  it('traduz os erros do código e do reenvio', () => {
+    expect(mensagemErroAuth({ code: 'otp_expired' })).toContain('venceu');
+    expect(mensagemErroAuth({ code: 'invalid_otp' })).toContain('Código incorreto');
+    expect(mensagemErroAuth({ message: 'Token has expired or is invalid' })).toContain('venceu');
+    expect(mensagemErroAuth({ code: 'over_email_send_rate_limit' })).toContain('Espere alguns segundos');
+    expect(mensagemErroAuth({ code: 'email_not_confirmed' })).toContain('código');
+  });
+  it('o reenvio espera 60 segundos', () => {
+    expect(REENVIO_CODIGO_SEGUNDOS).toBe(60);
+  });
+});
 
 describe('link de autenticação do e-mail', () => {
   it('lê os tokens do fragmento', () => {
     const r = parseAuthLink('evo://nova-senha#access_token=AAA&refresh_token=BBB&type=recovery');
-    expect(r).toEqual({ accessToken: 'AAA', refreshToken: 'BBB', type: 'recovery', error: null });
+    expect(r).toEqual({ accessToken: 'AAA', refreshToken: 'BBB', tokenHash: null, type: 'recovery', error: null });
   });
   it('lê o erro de link vencido', () => {
     const r = parseAuthLink(
@@ -74,6 +98,10 @@ describe('link de autenticação do e-mail', () => {
     );
     expect(r?.error).toBe('Email link is invalid or has expired');
     expect(r?.accessToken).toBeNull();
+  });
+  it('lê o token_hash do link de confirmação de e-mail', () => {
+    const r = parseAuthLink('https://app.evo.com/confirmar?token_hash=abc123&type=signup');
+    expect(r).toEqual({ accessToken: null, refreshToken: null, tokenHash: 'abc123', type: 'signup', error: null });
   });
   it('ignora links sem autenticação', () => {
     expect(parseAuthLink('evo://vendas')).toBeNull();

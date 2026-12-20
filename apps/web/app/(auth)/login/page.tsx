@@ -8,11 +8,12 @@ import { motion } from "framer-motion";
 import { Eye, EyeOff, Mail, Lock, Check, Info } from "lucide-react";
 import { toast } from "sonner";
 import { ShellLink, fieldItem, fieldStagger, useAuthShell } from "@/components/features/auth/AuthShell";
+import { ConfirmEmailStep } from "@/components/features/auth/ConfirmEmailStep";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, Field, Input } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth as useEvoAuth } from "@evo/data";
-import { AuthError, useAuth } from "@/lib/store/auth";
+import { AuthError, useAuth, type Session } from "@/lib/store/auth";
 import { Tabs } from "@/components/ui/primitives";
 import { loginSchema, type LoginValues } from "@/lib/validators";
 import { useUI } from "@/lib/store/ui";
@@ -112,6 +113,8 @@ function LoginForm({ who }: { who: Who }) {
   const [show, setShow] = useState(false);
   const [forgot, setForgot] = useState(false);
   const [formError, setFormError] = useState("");
+  /** E-mail que ainda não foi confirmado: abre o passo do código no lugar do formulário. */
+  const [pendingEmail, setPendingEmail] = useState("");
   const {
     register,
     handleSubmit,
@@ -129,9 +132,24 @@ function LoginForm({ who }: { who: Who }) {
       setDone(true);
       finish(back && back.startsWith("/") && !back.startsWith("//") ? back : "/");
     } catch (e) {
+      if (e instanceof AuthError && e.code === "email_not_confirmed") {
+        setPendingEmail(v.email.trim().toLowerCase());
+        return;
+      }
       setFormError(e instanceof AuthError ? e.message : "Não deu para entrar agora. Tente de novo em instantes.");
     }
   };
+
+  const onVerified = (s: Session) => {
+    if (!useUI.getState().tourDone) useUI.getState().set({ tourOpen: true });
+    toast.success(`Que bom te ver, ${s.name.split(" ")[0]}.`);
+    const back = new URLSearchParams(window.location.search).get("voltar");
+    finish(back && back.startsWith("/") && !back.startsWith("//") ? back : "/");
+  };
+
+  if (pendingEmail) {
+    return <ConfirmEmailStep email={pendingEmail} initialCooldown={0} onVerified={onVerified} onChangeEmail={() => setPendingEmail("")} />;
+  }
 
   return (
     <>

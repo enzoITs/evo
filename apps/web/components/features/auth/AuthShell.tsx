@@ -11,6 +11,7 @@ const TITLES: Record<string, [string, string]> = {
   "/login": ["Bem-vindo de volta.", "Entre para ver suas vendas."],
   "/cadastro": ["Crie sua conta.", "Comece a organizar seu negócio."],
   "/nova-senha": ["Crie uma senha nova.", "Só mais um passo para voltar."],
+  "/confirmar": ["Confirme seu e-mail.", "Só um instante."],
   "/empresa": ["Sua empresa.", "Crie a sua ou entre numa que te convidou."],
 };
 
