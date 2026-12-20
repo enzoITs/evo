@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { SENHA, cadastrar, cadastrarSemConfirmar, codigoDoEmail, contaComEmpresa, digitarCodigo, entrar, limparSessao, linkDoEmail, unique, APP_URL } from "./helpers";
+import { SENHA, cadastrar, cadastrarSemConfirmar, codigoDoEmail, contaComEmpresa, digitarCodigo, entrar, limparSessao, linkDoEmail, chegouEmail, unique, APP_URL } from "./helpers";
 
 test("cadastro cria a conta, leva a criar a empresa e mantém a sessão ao recarregar", async ({ page }) => {
   await contaComEmpresa(page, unique(), "Loja da Maria");
@@ -49,6 +49,7 @@ test("recuperação de senha: link do e-mail leva à senha nova e o login passa 
   await page.getByLabel("Repita a senha").fill("outra-senha-456");
   await page.getByRole("button", { name: /salvar senha nova/i }).click();
   await expect(page).toHaveURL(APP_URL, { timeout: 20_000 });
+  expect(await chegouEmail(email, /senha foi alterada/i)).toBe(true);
 
   await limparSessao(page);
   await entrar(page, email, "outra-senha-456");
@@ -122,4 +123,22 @@ test("/confirmar sem link válido mostra o erro e deixa pedir outro código", as
   // Logo depois do cadastro o servidor ainda segura o reenvio; o erro aparece em português.
   await expect(page.getByText(/espere alguns segundos|enviamos um código/i)).toBeVisible({ timeout: 20_000 });
   expect(await codigoDoEmail(email, 0)).toMatch(/^\d{6}$/);
+});
+
+test("/confirmar aberto no celular oferece abrir o app depois de confirmar", async ({ browser, page, baseURL }) => {
+  const email = unique();
+  await cadastrarSemConfirmar(page, email);
+  const link = doMesmoSite(await linkDoEmail(email, /código/i), baseURL!);
+
+  const celular = await browser.newContext({
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    viewport: { width: 390, height: 780 },
+  });
+  const tela = await celular.newPage();
+  await tela.goto(link);
+  await expect(tela.getByText(/agora é só entrar/i)).toBeVisible({ timeout: 20_000 });
+  await expect(tela.getByRole("link", { name: /abrir o app/i })).toHaveAttribute("href", "evo://entrar");
+  await tela.getByRole("button", { name: /continuar no navegador/i }).click();
+  await expect(tela).toHaveURL(/\/empresa/, { timeout: 20_000 });
+  await celular.close();
 });

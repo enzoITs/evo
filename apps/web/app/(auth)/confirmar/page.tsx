@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { AuthError, useAuth, type EmailLinkType } from "@/lib/store/auth";
 
-type Estado = "carregando" | "erro" | "codigo";
+type Estado = "carregando" | "erro" | "codigo" | "ok";
 
 const TIPOS: EmailLinkType[] = ["signup", "email_change"];
 
@@ -42,7 +42,9 @@ export default function ConfirmarPage() {
       .then(() => {
         if (tipo === "signup") resetOnboarding();
         toast.success(tipo === "signup" ? "E-mail confirmado. Bora organizar o negócio." : "E-mail confirmado.");
-        finish("/");
+        // No celular, a pessoa pode ter se cadastrado no app: oferece voltar para ele (link evo://, aberto por um toque).
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) setEstado("ok");
+        else finish("/");
       })
       .catch((e) => {
         setMensagem(e instanceof AuthError ? e.message : "Não deu para confirmar agora. Tente de novo em instantes.");
@@ -70,6 +72,22 @@ export default function ConfirmarPage() {
       <div role="status" className="flex items-center gap-3 text-[15px] leading-6 text-lav-clara">
         <Loader2 className="h-5 w-5 animate-spin text-lav-deco" aria-hidden />
         Confirmando seu e-mail…
+      </div>
+    );
+  }
+
+  if (estado === "ok") {
+    return (
+      <div className="space-y-5">
+        <p role="status" className="text-[15px] leading-6 text-lav-clara">
+          E-mail confirmado. Agora é só entrar com a sua senha.
+        </p>
+        <a href="evo://entrar" className="relative inline-flex h-12 w-full items-center justify-center rounded-ctl bg-coral px-6 t-btn text-ink hover:bg-coral-hover active:bg-coral-press">
+          Abrir o app
+        </a>
+        <Button type="button" variant="secondary" size="lg" className="w-full" onClick={() => finish("/")}>
+          Continuar no navegador
+        </Button>
       </div>
     );
   }

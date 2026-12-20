@@ -25,6 +25,17 @@ export async function linkDoEmail(para: string, assunto?: RegExp): Promise<strin
   throw new Error(`Nenhum e-mail chegou para ${para}`);
 }
 
+/** Espera chegar um e-mail para o endereço com esse assunto (serve para avisos sem link). */
+export async function chegouEmail(para: string, assunto: RegExp): Promise<boolean> {
+  for (let i = 0; i < 30; i++) {
+    const busca = await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${para}`)}`);
+    const { messages } = (await busca.json()) as { messages: { Subject: string }[] };
+    if (messages.some((m) => assunto.test(m.Subject))) return true;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+
 /** Código de 6 dígitos do e-mail de confirmação (o mais recente para esse endereço). */
 export async function codigoDoEmail(para: string, depoisDe = 0): Promise<string> {
   for (let i = 0; i < 40; i++) {
