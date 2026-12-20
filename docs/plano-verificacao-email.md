@@ -1,5 +1,7 @@
 # Plano — Verificação de e-mail com Resend (web e app)
 
+> **Atualização 19/12/2026:** o provedor de e-mail passou a ser o **Brevo** (ADR 0037 e `docs/brevo.md`). Onde este plano diz Resend, leia Brevo (SMTP `smtp-relay.brevo.com:587`, login e chave SMTP). O resto do plano continua valendo.
+
 Data: 19/12/2026 · Branch: `feat/verificacao-email` · Status: **aguardando aprovação do dono do produto**
 
 ## Objetivo
