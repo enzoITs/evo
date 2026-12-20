@@ -17,4 +17,4 @@ O protótipo (`referencia/evo-sistema`, commit 30ecbef) guardava a marca no nave
 
 ## Consequências
 - Fontes da marca são de sistema (serifada e arredondada), sem baixar fontes pagas.
-- O e-mail com a marca fica para quando houver envio de e-mail (provedor de e-mail, agora o Brevo, pendente desde a Fase 3).
+- O e-mail com a marca fica para quando houver envio de e-mail (provedor de e-mail, agora o Resend, pendente desde a Fase 3).
