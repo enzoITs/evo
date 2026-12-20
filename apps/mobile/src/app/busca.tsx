@@ -1,7 +1,7 @@
-import { formatBRL, formatQuantity, mascararTelefone, vocabLabel } from '@evo/core';
-import { useCompany, useCustomers, useModules, usePermissions, usePlan, useProducts, useSuppliers, useVocab, useWritable } from '@evo/data';
+import { formatBRL, formatDate, formatQuantity, mascararTelefone, matchesSearch, normalizeSearch, vocabLabel } from '@evo/core';
+import { useCompany, useCustomers, useModules, usePermissions, usePlan, useProducts, useSaleByNumber, useSuppliers, useVocab, useWritable } from '@evo/data';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, ChevronRight, House, Lock, Package, Plus, Search, ShoppingBag, Truck, User, Users, X, type LucideIcon } from 'lucide-react-native';
+import { ArrowLeft, ChevronRight, House, Lock, Package, Plus, Receipt, Search, ShoppingBag, Truck, User, Users, X, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -14,7 +14,6 @@ import { useCasca } from '@/ui/casca/CascaContext';
 import { Icone, Texto, colors } from '@/ui/evo';
 import { familia } from '@/ui/evo/fontes';
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 interface Achado {
   chave: string;
   rotulo: string;
@@ -41,9 +40,14 @@ export default function BuscaGlobal() {
   const produtos = useProducts();
   const fornecedores = useSuppliers();
 
-  const termo = norm(q.trim());
+  const termo = normalizeSearch(q);
   const digitos = termo.replace(/\D/g, '');
-  const tem = (s: string) => !termo || norm(s).includes(termo);
+  // Todas as palavras precisam aparecer, em qualquer ordem e sem acento (igual ao Ctrl K da web).
+  const tem = (...textos: (string | null | undefined)[]) => matchesSearch(q, ...textos);
+  // Venda pelo número: "3", "#3", "venda 3", "venda nº 3" (teste da web, reteste 2).
+  const achouNumero = /^(?:venda\s*)?(?:n[º°o]?\.?\s*)?#?\s*(\d{1,9})$/i.exec(q.trim());
+  const verVendas = has('sales') && canRoute('/vendas');
+  const venda = useSaleByNumber(verVendas && achouNumero ? Number(achouNumero[1]) : null);
   // a busca sai da pilha: voltar da tela aberta cai onde a pessoa estava
   const ir = (r: string) => () => router.replace(rota(r));
 
@@ -71,16 +75,30 @@ export default function BuscaGlobal() {
     ? []
     : [
         {
+          titulo: 'Vendas',
+          itens: venda.data
+            ? [
+                {
+                  chave: venda.data.id,
+                  rotulo: `Venda nº ${venda.data.number}`,
+                  dica: [formatDate(venda.data.soldAt), venda.data.customerName ?? 'Sem cliente', formatBRL(venda.data.totalCents), ...(venda.data.status === 'canceled' ? ['cancelada'] : [])].join(' · '),
+                  icone: Receipt,
+                  abrir: ir(`/vendas/${venda.data.id}`),
+                } satisfies Achado,
+              ]
+            : [],
+        },
+        {
           titulo: vocabLabel('Clientes', vocab),
           itens: (has('customers') && canRoute('/clientes') ? (clientes.data ?? []) : [])
-            .filter((c) => c.active && (tem(`${c.name} ${c.email ?? ''}`) || (digitos.length > 2 && (c.phone ?? '').replace(/\D/g, '').includes(digitos))))
+            .filter((c) => c.active && (tem(c.name, c.email) || (digitos.length > 2 && (c.phone ?? '').replace(/\D/g, '').includes(digitos))))
             .slice(0, 8)
             .map((c): Achado => ({ chave: c.id, rotulo: c.name, dica: c.phone ? mascararTelefone(c.phone) : 'Sem telefone', icone: User, abrir: ir(`/clientes/${c.id}`) })),
         },
         {
           titulo: 'Produtos',
           itens: (has('products') && canRoute('/produtos') ? (produtos.data ?? []) : [])
-            .filter((p) => p.active && tem(`${p.name} ${p.categoryName} ${p.sku ?? ''} ${p.barcode ?? ''}`))
+            .filter((p) => p.active && tem(p.name, p.categoryName, p.sku, p.barcode))
             .slice(0, 8)
             .map((p): Achado => ({ chave: p.id, rotulo: p.name, dica: [formatBRL(p.priceCents), ...(p.trackStock ? [`${formatQuantity(p.stock, p.unit)} em estoque`] : [])].join(' · '), icone: Package, abrir: ir(`/produtos/form?id=${p.id}`) })),
         },

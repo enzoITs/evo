@@ -1,4 +1,4 @@
-import { PAYROLL_STATUS_LABEL, computePayroll, formatBRL, formatDate, isoDay, parseQuantity, payrollDueDate, periodLabel, periodOf, receiptPayrollUrl, type PayrollStatus } from '@evo/core';
+import { PAYROLL_SHOWN_LABEL, PAYROLL_STATUS_LABEL, computePayroll, formatBRL, formatDate, isoDay, parseQuantity, payrollDueDate, periodLabel, periodOf, payrollShownStatus, receiptPayrollUrl, type PayrollShownStatus, type PayrollStatus } from '@evo/core';
 import { useCancelPayroll, useCompany, useEmployees, useMarkPayrollPaid, usePayrollAdvances, usePayrollHistory, usePreparePayroll, useSellerSales, type Employee, type PayrollPayment } from '@evo/data';
 import { CalendarClock, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
@@ -9,7 +9,8 @@ import { concluido } from '@/lib/haptica';
 import { webBase } from '@/lib/web-url';
 import { avisar, Aviso, Botao, Campo, Card, Chips, Confirmar, ErroTela, LinhaDado, ListaSkeleton, MiniBotao, Nota, Seletor, SeletorMes, Selo, Sheet, Texto, Vazio, type TomSelo } from '@/ui/evo';
 
-const TOM: Record<PayrollStatus, TomSelo> = { scheduled: 'aviso', paid: 'sucesso', canceled: 'neutro' };
+// "Agendado" com o dia já vencido aparece como "Atrasado" (só na tela; no banco segue agendado até pagar).
+const TOM: Record<PayrollShownStatus, TomSelo> = { scheduled: 'aviso', late: 'erro', paid: 'sucesso', canceled: 'neutro' };
 const primeiro = (n: string) => n.trim().split(' ')[0] ?? n;
 
 type Lembrete = { funcionario: Employee; quando: 'hoje' | 'amanhã'; periodo: string };
@@ -147,7 +148,7 @@ export function Agenda({ equipe }: { equipe: Employee[] }) {
                   {periodLabel(p.period)} · {p.status === 'paid' && p.paidAt ? `pago ${formatDate(p.paidAt)}` : `vence ${formatDate(p.dueDate)}`}
                 </Texto>
               </View>
-              <Selo texto={PAYROLL_STATUS_LABEL[p.status]} tom={TOM[p.status]} />
+              <Selo texto={PAYROLL_SHOWN_LABEL[payrollShownStatus(p.status, p.dueDate, isoDay())]} tom={TOM[payrollShownStatus(p.status, p.dueDate, isoDay())]} />
             </View>
             <Texto v="dado" className="mt-2" style={{ fontSize: 22, lineHeight: 30 }}>
               {formatBRL(p.totalCents)}

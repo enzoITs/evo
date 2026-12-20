@@ -1,4 +1,4 @@
-import { FUNNEL_STAGES, formatBRL, mascararTelefone, type FunnelStage } from '@evo/core';
+import { FUNNEL_STAGES, formatBRL, mascararTelefone, matchesSearch, type FunnelStage } from '@evo/core';
 import { useCompany, useCustomers, useCustomerStats, useDeleteCustomer, useModules, useSetCustomerActive, useWritable } from '@evo/data';
 import { useRouter } from 'expo-router';
 import { Plus, RotateCcw, ShoppingCart, Trash2, Users } from 'lucide-react-native';
@@ -31,20 +31,18 @@ export default function Clientes() {
   const [inativos, setInativos] = useState(false);
   const qtdInativos = data.filter((c) => !c.active).length;
   const temAtivo = data.some((c) => c.active);
-  const ativos = data.filter((c) => c.active);
   const pode = escreve;
   // Excluir é do dono: o funcionário cadastra e edita, mas não apaga.
   const dono = active?.role === 'owner';
 
-  const lista = useMemo(() => {
-    const t = q.toLowerCase();
+  // Os contadores das etapas seguem a busca (teste da web, CLI-19/20); a etapa escolhida só filtra a lista.
+  const buscados = useMemo(() => {
     const dig = q.replace(/\D/g, '');
     return data
       .filter((c) => inativos || c.active)
-      .filter((c) => etapa === 'todos' || c.stage === etapa)
-      .filter((c) => !q || `${c.name} ${c.address.city}`.toLowerCase().includes(t) || (dig && ((c.phone ?? '').includes(dig) || (c.document ?? '').includes(dig))))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [data, q, inativos, etapa]);
+      .filter((c) => !q.trim() || matchesSearch(q, c.name, c.address.city) || (dig.length > 0 && ((c.phone ?? '').includes(dig) || (c.document ?? '').includes(dig))));
+  }, [data, q, inativos]);
+  const lista = useMemo(() => buscados.filter((c) => etapa === 'todos' || c.stage === etapa).sort((a, b) => a.name.localeCompare(b.name)), [buscados, etapa]);
 
   const vender = (c: Cliente) => {
     recado.deixarCliente({ id: c.id, name: c.name });
@@ -84,7 +82,7 @@ export default function Clientes() {
                 rotulo="Etapa"
                 valor={etapa}
                 onChange={setEtapa}
-                opcoes={[{ id: 'todos' as const, rotulo: 'Todos', contagem: ativos.length }, ...FUNNEL_STAGES.map((s) => ({ id: s.value, rotulo: s.label, contagem: ativos.filter((c) => c.stage === s.value).length }))]}
+                opcoes={[{ id: 'todos' as const, rotulo: 'Todos', contagem: buscados.length }, ...FUNNEL_STAGES.map((s) => ({ id: s.value, rotulo: s.label, contagem: buscados.filter((c) => c.stage === s.value).length }))]}
               />
             ) : null}
             {qtdInativos > 0 ? <Interruptor rotulo={`Mostrar inativos (${qtdInativos})`} valor={inativos} onChange={setInativos} /> : null}

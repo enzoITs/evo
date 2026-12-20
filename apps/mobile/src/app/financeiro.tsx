@@ -21,24 +21,15 @@ export default function Financeiro() {
   const permitido = useFeature('dre-fluxo');
   const escopo = useUnitScope();
   const hoje = isoDay();
-  const [aba, setAba] = useState<Aba>(
-    inicial === 'fluxo' || inicial === 'despesas' ? inicial : 'dre',
-  );
+  const [aba, setAba] = useState<Aba>(inicial === 'fluxo' || inicial === 'despesas' ? inicial : 'dre');
   const [mes, setMes] = useState(hoje.slice(0, 7));
-  const [ficha, setFicha] = useState<{ chave: number; aberta: boolean; despesa: Expense | null }>({
-    chave: 0,
-    aberta: false,
-    despesa: null,
-  });
+  const [ficha, setFicha] = useState<{ chave: number; aberta: boolean; despesa: Expense | null }>({ chave: 0, aberta: false, despesa: null });
   const despesas = useExpenses(isOwner && permitido);
   if (!isOwner) return <SemAcesso titulo="Financeiro" />;
   if (!permitido) return <TelaBloqueada titulo="Financeiro" recurso="dre-fluxo" />;
 
-  const lista = (despesas.data ?? []).filter(
-    (e) => !escopo.unitId || !e.unitId || e.unitId === escopo.unitId,
-  );
-  const abrir = (despesa: Expense | null) =>
-    setFicha((f) => ({ chave: f.chave + 1, aberta: true, despesa }));
+  const lista = (despesas.data ?? []).filter((e) => !escopo.unitId || !e.unitId || e.unitId === escopo.unitId);
+  const abrir = (despesa: Expense | null) => setFicha((f) => ({ chave: f.chave + 1, aberta: true, despesa }));
 
   return (
     <Page
@@ -57,18 +48,7 @@ export default function Financeiro() {
           ]}
         />
       }
-      rodapeFixo={
-        aba === 'despesas' ? (
-          <Botao
-            titulo="Nova despesa"
-            tamanho="lg"
-            cheio
-            icone={Plus}
-            onPress={() => abrir(null)}
-          />
-        ) : undefined
-      }
-    >
+      rodapeFixo={aba === 'despesas' ? <Botao titulo="Nova despesa" tamanho="lg" cheio icone={Plus} onPress={() => abrir(null)} /> : undefined}>
       <View className="gap-4">
         {aba !== 'despesas' ? <SeletorMes valor={mes} onChange={setMes} hoje={hoje} /> : null}
         {aba === 'dre' ? <Dre mes={mes} /> : null}
@@ -77,21 +57,13 @@ export default function Financeiro() {
           despesas.isLoading ? (
             <ListaSkeleton />
           ) : despesas.isError ? (
-            <ErroTela
-              texto="Não deu para carregar as despesas."
-              onTentar={() => void despesas.refetch()}
-            />
+            <ErroTela texto="Não deu para carregar as despesas." onTentar={() => void despesas.refetch()} />
           ) : (
             <Despesas lista={lista} aoEditar={abrir} />
           )
         ) : null}
       </View>
-      <FichaDespesa
-        key={ficha.chave}
-        aberta={ficha.aberta}
-        despesa={ficha.despesa}
-        aoFechar={() => setFicha((f) => ({ ...f, aberta: false }))}
-      />
+      <FichaDespesa key={ficha.chave} aberta={ficha.aberta} despesa={ficha.despesa} aoFechar={() => setFicha((f) => ({ ...f, aberta: false }))} />
     </Page>
   );
 }
