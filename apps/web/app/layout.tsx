@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
 import { BRAND_BOOT_SCRIPT } from "@evo/core";
 import { Providers } from "@/components/layout/Providers";
@@ -38,12 +39,14 @@ export const viewport: Viewport = {
   themeColor: "#0A0B1E",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // O nonce da requisição (proxy.ts) libera só este script inline no CSP; ler o cabeçalho deixa a página dinâmica.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="pt-BR" className={`${evo.variable} ${plexMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         {/* Marca própria (Deluxe): aplica as cores salvas antes da primeira pintura. */}
-        <script dangerouslySetInnerHTML={{ __html: BRAND_BOOT_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: BRAND_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full">
         <Providers>{children}</Providers>
