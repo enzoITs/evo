@@ -16,3 +16,9 @@ Usar o **Cloudflare Turnstile** (gratuito, modo Managed) pelo captcha nativo do 
 
 ## Alternativas descartadas
 hCaptcha/reCAPTCHA (mais atrito para o cliente); bloqueio por conta (o Supabase não oferece sem hook de senha).
+
+## Scripts do fundo animado hospedados no Evo (T5)
+O fundo das telas de entrada (`components/ui/fluid-field.tsx`) era um `iframe srcdoc` que carregava de CDNs: Tailwind Play CDN, Iconify, GSAP + ScrollTrigger, Three.js r128 e Google Fonts. Só o Three.js era usado de fato (o resto não era chamado pelo código do fundo), e o visual final é só o canvas do shader sobre `#030306`.
+- Ficou `apps/web/public/vendor/three-r128.min.js` (Three.js r128, **MIT**, copiado do pacote npm `three@0.128.0`, devDependency) e `apps/web/public/vendor/fluid-field.js` (o shader, sem mudança de código).
+- Saíram Tailwind Play CDN, Iconify, GSAP, ScrollTrigger e Google Fonts (a fonte já vem do `next/font`). O iframe agora só carrega arquivos da própria origem, sem script inline, o que permite `script-src 'self'` (T6).
+- Para atualizar o Three.js: trocar a versão da devDependency e copiar `node_modules/three/build/three.min.js` para o mesmo arquivo.
