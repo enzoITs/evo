@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 // escondem de onde o visitante veio (o código do link não pode vazar por Referer).
 const seguranca = [
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  // O Content-Security-Policy completo (com nonce) vem do proxy.ts.
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
 ];
