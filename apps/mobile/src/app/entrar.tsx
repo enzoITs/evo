@@ -9,6 +9,7 @@ import { Pressable, View } from 'react-native';
 import { z } from 'zod';
 
 import { rota } from '@/lib/ir';
+import { Captcha, useCaptcha } from '@/ui/casca/Captcha';
 import { PassoCodigo } from '@/ui/casca/PassoCodigo';
 import { LinkEntrada, TelaEntrada } from '@/ui/casca/TelaEntrada';
 import { Aviso, Botao, Campo, Icone, Texto } from '@/ui/evo';
@@ -20,6 +21,7 @@ export default function Entrar() {
   const router = useRouter();
   const { signIn, sessionEnded } = useAuth();
   const [erroGeral, setErroGeral] = useState('');
+  const cap = useCaptcha();
   const [ver, setVer] = useState(false);
   /** E-mail ainda não confirmado: abre o passo do código no lugar do formulário. */
   const [pendente, setPendente] = useState('');
@@ -34,11 +36,15 @@ export default function Entrar() {
 
   const enviar = handleSubmit(async (v) => {
     setErroGeral('');
+    const aviso = cap.exigir();
+    if (aviso) return setErroGeral(aviso);
     try {
-      await signIn(v.email, v.password);
+      await signIn(v.email, v.password, cap.token);
     } catch (e) {
       if (e instanceof AuthError && e.code === 'email_not_confirmed') return setPendente(v.email.trim().toLowerCase());
       setErroGeral(e instanceof AuthError ? e.message : 'Não deu para entrar agora. Tente de novo em instantes.');
+    } finally {
+      cap.reiniciar();
     }
   });
 
@@ -93,6 +99,7 @@ export default function Entrar() {
       />
       {sessionEnded && !erroGeral ? <Aviso tom="aviso" texto="Sua sessão terminou. Entre de novo." /> : null}
       {erroGeral ? <Aviso tom="erro" texto={erroGeral} /> : null}
+      <Captcha onToken={cap.onToken} rodada={cap.rodada} />
       <Botao titulo={equipe ? 'Entrar como funcionário' : 'Entrar'} cheio tamanho="lg" onPress={enviar} carregando={isSubmitting} />
       {equipe ? (
         <Texto v="legenda" cor="lavSuave" className="rounded-[14px] border border-line bg-surface-1 px-3.5 py-3">

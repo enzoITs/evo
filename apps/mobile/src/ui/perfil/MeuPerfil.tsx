@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
+import { Captcha, useCaptcha } from '@/ui/casca/Captcha';
 import { Aviso, Avatar, Botao, Campo, Icone, MiniBotao, Sheet, Texto } from '@/ui/evo';
 
 const meta = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -55,10 +56,13 @@ export function SecaoMeuPerfil() {
     setEditando(true);
   };
 
+  const cap = useCaptcha();
   const trocarSenha = form.handleSubmit(async (v) => {
     setErro(null);
+    const aviso = cap.exigir();
+    if (aviso) return setErro(aviso);
     try {
-      await changePassword(v.current, v.password);
+      await changePassword(v.current, v.password, cap.token);
       form.reset();
       setSenha(false);
       setOk('Senha trocada.');
@@ -66,6 +70,8 @@ export function SecaoMeuPerfil() {
       const m = e instanceof Error ? e.message : 'Não deu certo agora.';
       if (m === 'A senha atual não confere.') form.setError('current', { message: m });
       else setErro(m);
+    } finally {
+      cap.reiniciar();
     }
   });
 
@@ -126,6 +132,7 @@ export function SecaoMeuPerfil() {
               )}
             />
           ))}
+          <Captcha onToken={cap.onToken} rodada={cap.rodada} />
         </View>
       </Sheet>
     </View>

@@ -10,6 +10,7 @@ import { Pressable, View, type TextInputProps } from 'react-native';
 
 import { rota } from '@/lib/ir';
 import { webBase } from '@/lib/web-url';
+import { Captcha, useCaptcha } from '@/ui/casca/Captcha';
 import { PassoCodigo } from '@/ui/casca/PassoCodigo';
 import { LinkEntrada, TelaEntrada } from '@/ui/casca/TelaEntrada';
 import { Aviso, Botao, Campo, Icone, Texto } from '@/ui/evo';
@@ -24,6 +25,7 @@ export default function Cadastro() {
   const router = useRouter();
   const { signUp } = useAuth();
   const [erroGeral, setErroGeral] = useState('');
+  const cap = useCaptcha();
   const [confirmar, setConfirmar] = useState('');
   const {
     control,
@@ -36,12 +38,16 @@ export default function Cadastro() {
 
   const enviar = handleSubmit(async (v) => {
     setErroGeral('');
+    const aviso = cap.exigir();
+    if (aviso) return setErroGeral(aviso);
     try {
-      const entrou = await signUp({ name: v.name.trim(), business: v.business.trim(), email: v.email, phone: v.phone, password: v.password }, Linking.createURL('/entrar'));
+      const entrou = await signUp({ name: v.name.trim(), business: v.business.trim(), email: v.email, phone: v.phone, password: v.password }, Linking.createURL('/entrar'), cap.token);
       // Sem sessão: a conta existe, mas precisa confirmar o e-mail antes do primeiro acesso.
       if (!entrou) setConfirmar(v.email.trim().toLowerCase());
     } catch (e) {
       setErroGeral(e instanceof AuthError ? e.message : 'Não deu para criar a conta agora. Tente de novo em instantes.');
+    } finally {
+      cap.reiniciar();
     }
   });
 
@@ -84,6 +90,7 @@ export default function Cadastro() {
       ) : null}
 
       {erroGeral ? <Aviso tom="erro" texto={erroGeral} /> : null}
+      <Captcha onToken={cap.onToken} rodada={cap.rodada} />
       <Botao titulo="Criar minha conta" cheio tamanho="lg" onPress={enviar} carregando={isSubmitting} />
       <View className="items-center">
         <LinkEntrada texto="Já tem conta? Entrar" onPress={() => router.push(rota('/entrar'))} />
