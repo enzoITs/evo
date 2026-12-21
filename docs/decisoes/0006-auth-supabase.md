@@ -10,7 +10,7 @@ Data: 06/12/2026
 - Conta nova guarda nome, negócio e telefone em `user_metadata`; a criação da empresa é a T6.
 
 ## Configuração exigida no projeto Supabase remoto
-Site URL = domínio do app; Redirect URLs com `https://<domínio>/**`, `https://*.vercel.app/**` e `evo://**`; confirmação de e-mail ligada; senha mínima 8; SMTP próprio antes de abrir para clientes (limite do SMTP padrão é baixo).
+Site URL = domínio do app; Redirect URLs só com `https://app.evosistema.com.br/**`, `https://evo-*-ch-ina.vercel.app/**` (previews do próprio time) e `evo://**`. **Nunca** `https://*.vercel.app/**`: qualquer pessoa publica um site em `vercel.app`, e um link de "esqueci a senha" com `redirect_to` para lá entregaria os tokens da vítima (corrigido em 21/12/2026, ver `docs/plano-seguranca-login.md`). Limite de entradas por IP: 15 a cada 5 min; senhas vazadas (HaveIBeenPwned) bloqueadas, se o plano permitir; confirmação de e-mail ligada; senha mínima 8; SMTP próprio antes de abrir para clientes (limite do SMTP padrão é baixo).
 
 ## Atualização (19/12/2026)
 A confirmação de e-mail por código e link e o envio pelo Resend (SMTP próprio) foram implementados na [ADR 0037](0037-verificacao-de-email-com-codigo-e-resend.md); a recuperação de senha continua pelo link `evo://nova-senha`.
