@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
       "react-hooks/refs": "warn",
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "public/vendor/**"]),
 ]);
 
 export default eslintConfig;
