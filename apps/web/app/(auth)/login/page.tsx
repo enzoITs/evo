@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { Eye, EyeOff, Mail, Lock, Check, Info } from "lucide-react";
 import { toast } from "sonner";
 import { ShellLink, fieldItem, fieldStagger, useAuthShell } from "@/components/features/auth/AuthShell";
+import { Captcha, useCaptcha } from "@/components/features/auth/Captcha";
 import { ConfirmEmailStep } from "@/components/features/auth/ConfirmEmailStep";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, Field, Input } from "@/components/ui/Field";
@@ -24,6 +25,7 @@ function ForgotModal({ open, onClose }: { open: boolean; onClose: () => void }) 
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const cap = useCaptcha();
   return (
     <Modal
       open={open}
@@ -46,21 +48,25 @@ function ForgotModal({ open, onClose }: { open: boolean; onClose: () => void }) 
           onSubmit={async (e) => {
             e.preventDefault();
             if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Digite um e-mail válido, ex.: voce@email.com");
+            const aviso = cap.exigir();
+            if (aviso) return setError(aviso);
             setError("");
             setLoading(true);
             try {
-              await resetPassword(email);
+              await resetPassword(email, cap.token);
               setSent(true);
             } catch (err) {
               setError(err instanceof AuthError ? err.message : "Não deu para enviar agora. Tente de novo em instantes.");
             } finally {
               setLoading(false);
+              cap.reiniciar();
             }
           }}
         >
           <Field label="E-mail" htmlFor="forgot-email" error={error}>
             <Input id="forgot-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!error} data-autofocus />
           </Field>
+          <Captcha ref={cap.ref} onToken={cap.onToken} />
           <Button type="submit" variant="secondary" className="w-full" loading={loading}>
             Enviar link
           </Button>
@@ -115,6 +121,7 @@ function LoginForm({ who }: { who: Who }) {
   const [formError, setFormError] = useState("");
   /** E-mail que ainda não foi confirmado: abre o passo do código no lugar do formulário. */
   const [pendingEmail, setPendingEmail] = useState("");
+  const cap = useCaptcha();
   const {
     register,
     handleSubmit,
@@ -124,8 +131,10 @@ function LoginForm({ who }: { who: Who }) {
 
   const onSubmit = async (v: LoginValues) => {
     setFormError("");
+    const aviso = cap.exigir();
+    if (aviso) return setFormError(aviso);
     try {
-      const s = await login(v.email, v.password, v.remember);
+      const s = await login(v.email, v.password, v.remember, cap.token);
       if (!useUI.getState().tourDone) useUI.getState().set({ tourOpen: true });
       toast.success(staff ? `Bom trabalho hoje, ${s.name.split(" ")[0]}!` : `Que bom te ver, ${s.name.split(" ")[0]}.`);
       const back = new URLSearchParams(window.location.search).get("voltar");
@@ -137,6 +146,8 @@ function LoginForm({ who }: { who: Who }) {
         return;
       }
       setFormError(e instanceof AuthError ? e.message : "Não deu para entrar agora. Tente de novo em instantes.");
+    } finally {
+      cap.reiniciar();
     }
   };
 
@@ -196,6 +207,7 @@ function LoginForm({ who }: { who: Who }) {
         )}
 
         <motion.div variants={fieldItem}>
+          <Captcha ref={cap.ref} onToken={cap.onToken} className="mb-4" />
           <Button type="submit" variant="primary" size="lg" className="w-full" loading={isSubmitting && !done} icon={done ? <Check className="h-5 w-5" strokeWidth={2.25} /> : undefined}>
             {done ? "Pronto" : isSubmitting ? "Entrando…" : staff ? "Entrar como funcionário" : "Entrar"}
           </Button>

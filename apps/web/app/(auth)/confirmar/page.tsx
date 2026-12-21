@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { parseAuthLink } from "@evo/core";
+import { Captcha, useCaptcha } from "@/components/features/auth/Captcha";
 import { ConfirmEmailStep } from "@/components/features/auth/ConfirmEmailStep";
 import { ShellLink, useAuthShell } from "@/components/features/auth/AuthShell";
 import { resetOnboarding } from "@/components/features/auth/onboarding";
@@ -25,6 +26,7 @@ export default function ConfirmarPage() {
   const [email, setEmail] = useState("");
   const [emailErro, setEmailErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const cap = useCaptcha();
   // O link só vale uma vez: no modo estrito do React o efeito roda duas vezes, e a 2ª tentativa daria "link usado".
   const tentou = useRef(false);
 
@@ -55,15 +57,18 @@ export default function ConfirmarPage() {
   const pedirOutro = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setEmailErro("Digite um e-mail válido, ex.: voce@email.com");
+    const aviso = cap.exigir();
+    if (aviso) return setEmailErro(aviso);
     setEmailErro("");
     setEnviando(true);
     try {
-      await resendConfirmation(email);
+      await resendConfirmation(email, cap.token);
       setEstado("codigo");
     } catch (err) {
       setEmailErro(err instanceof AuthError ? err.message : "Não deu para enviar agora. Tente de novo em instantes.");
     } finally {
       setEnviando(false);
+      cap.reiniciar();
     }
   };
 
@@ -115,6 +120,7 @@ export default function ConfirmarPage() {
         <Field label="Seu e-mail" htmlFor="email" error={emailErro}>
           <Input id="email" type="email" autoComplete="email" placeholder="voce@email.com" leading={<Mail className="h-4 w-4" strokeWidth={1.75} />} invalid={!!emailErro} value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
+        <Captcha ref={cap.ref} onToken={cap.onToken} />
         <Button type="submit" variant="primary" size="lg" className="w-full" loading={enviando}>
           Mandar outro código
         </Button>

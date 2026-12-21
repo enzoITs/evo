@@ -28,21 +28,21 @@ interface AuthState {
   /** false até o Supabase responder se há sessão guardada; os guardas esperam isso. */
   ready: boolean;
   init: () => () => void;
-  login: (email: string, password: string, remember: boolean) => Promise<Session>;
+  login: (email: string, password: string, remember: boolean, captchaToken?: string) => Promise<Session>;
   /** Devolve null quando a conta exige confirmar o e-mail antes de entrar. */
-  signup: (a: SignupInput) => Promise<Session | null>;
+  signup: (a: SignupInput, captchaToken?: string) => Promise<Session | null>;
   /** Confere o código de 6 dígitos do e-mail de confirmação e já entra com a conta. */
   verifySignupCode: (email: string, code: string) => Promise<Session>;
   /** Manda de novo o e-mail de confirmação (código e link). */
-  resendConfirmation: (email: string) => Promise<void>;
+  resendConfirmation: (email: string, captchaToken?: string) => Promise<void>;
   /** Confere o link do e-mail (`/confirmar?token_hash=…`) e entra com a conta. */
   verifyEmailLink: (tokenHash: string, type: EmailLinkType) => Promise<Session>;
-  resetPassword: (email: string) => Promise<void>;
+  resetPassword: (email: string, captchaToken?: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   /** Salva nome e WhatsApp; o e-mail novo só vale depois do link de confirmação. Devolve true se pediu troca de e-mail. */
   updateProfile: (patch: Partial<Pick<Session, "name" | "business" | "phone" | "email">>) => Promise<boolean>;
   /** Confere a senha atual e troca pela nova. */
-  changePassword: (current: string, next: string) => Promise<void>;
+  changePassword: (current: string, next: string, captchaToken?: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -99,8 +99,8 @@ export const useAuth = create<AuthState>()((set, get) => ({
     return () => data.subscription.unsubscribe();
   },
 
-  async login(email, password, remember) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  async login(email, password, remember, captchaToken) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password, options: { captchaToken } });
     if (error) fail(error);
     localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0");
     sessionStorage.setItem(TAB_KEY, "1");
@@ -109,13 +109,14 @@ export const useAuth = create<AuthState>()((set, get) => ({
     return session;
   },
 
-  async signup(a) {
+  async signup(a, captchaToken) {
     const { data, error } = await supabase.auth.signUp({
       email: a.email.trim().toLowerCase(),
       password: a.password,
       options: {
         data: { name: a.name, business: a.business, phone: a.phone },
         emailRedirectTo: `${window.location.origin}/confirmar`,
+        captchaToken,
       },
     });
     if (error) fail(error);
@@ -145,11 +146,11 @@ export const useAuth = create<AuthState>()((set, get) => ({
     return session;
   },
 
-  async resendConfirmation(email) {
+  async resendConfirmation(email, captchaToken) {
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: email.trim().toLowerCase(),
-      options: { emailRedirectTo: `${window.location.origin}/confirmar` },
+      options: { emailRedirectTo: `${window.location.origin}/confirmar`, captchaToken },
     });
     if (error) fail(error);
   },
@@ -164,9 +165,10 @@ export const useAuth = create<AuthState>()((set, get) => ({
     return session;
   },
 
-  async resetPassword(email) {
+  async resetPassword(email, captchaToken) {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: `${window.location.origin}/nova-senha`,
+      captchaToken,
     });
     if (error) fail(error);
   },
@@ -187,10 +189,11 @@ export const useAuth = create<AuthState>()((set, get) => ({
     return trocaEmail;
   },
 
-  async changePassword(current, next) {
+  async changePassword(current, next, captchaToken) {
     const atual = get().session;
     if (!atual) throw new AuthError("Entre de novo para trocar a senha.");
-    const conf = await supabase.auth.signInWithPassword({ email: atual.email, password: current });
+    const conf = await supabase.auth.signInWithPassword({ email: atual.email, password: current, options: { captchaToken } });
+    if (conf.error?.code === "captcha_failed") fail(conf.error);
     if (conf.error) throw new AuthError("A senha atual não confere.");
     const { error } = await supabase.auth.updateUser({ password: next });
     if (error) fail(error);

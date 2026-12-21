@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { Eye, EyeOff, Check } from "lucide-react";
 import { toast } from "sonner";
 import { ShellLink, fieldItem, fieldStagger, useAuthShell } from "@/components/features/auth/AuthShell";
+import { Captcha, useCaptcha } from "@/components/features/auth/Captcha";
 import { ConfirmEmailStep } from "@/components/features/auth/ConfirmEmailStep";
 import { resetOnboarding } from "@/components/features/auth/onboarding";
 import { Button } from "@/components/ui/Button";
@@ -25,6 +26,7 @@ export default function SignupPage() {
   const [show, setShow] = useState(false);
   const [formError, setFormError] = useState("");
   const [confirmEmail, setConfirmEmail] = useState("");
+  const cap = useCaptcha();
   const {
     register,
     handleSubmit,
@@ -39,8 +41,10 @@ export default function SignupPage() {
 
   const onSubmit = async (v: SignupValues) => {
     setFormError("");
+    const aviso = cap.exigir();
+    if (aviso) return setFormError(aviso);
     try {
-      const session = await signup({ name: v.name.trim(), business: v.business.trim(), email: v.email, phone: v.phone, password: v.password });
+      const session = await signup({ name: v.name.trim(), business: v.business.trim(), email: v.email, phone: v.phone, password: v.password }, cap.token);
       if (!session) {
         // Conta criada, mas o e-mail precisa ser confirmado antes do primeiro acesso.
         setConfirmEmail(v.email.trim().toLowerCase());
@@ -52,6 +56,8 @@ export default function SignupPage() {
       finish("/");
     } catch (e) {
       setFormError(e instanceof AuthError ? e.message : "Não deu para criar a conta agora. Tente de novo em instantes.");
+    } finally {
+      cap.reiniciar();
     }
   };
 
@@ -157,6 +163,7 @@ export default function SignupPage() {
         )}
 
         <motion.div variants={fieldItem}>
+          <Captcha ref={cap.ref} onToken={cap.onToken} className="mb-4" />
           <Button type="submit" variant="primary" size="lg" className="w-full" loading={isSubmitting && !done} icon={done ? <Check className="h-5 w-5" strokeWidth={2.25} /> : undefined}>
             {done ? "Conta criada" : isSubmitting ? "Criando sua conta…" : "Criar minha conta"}
           </Button>

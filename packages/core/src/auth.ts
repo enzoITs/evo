@@ -69,12 +69,19 @@ export function passwordStrength(p: string) {
   return { level, label: labels[level] ?? labels[0] ?? '' };
 }
 
+/** Textos do captcha (Cloudflare Turnstile) usados na web e no app. */
+export const MSG_CAPTCHA_OBRIGATORIO = 'Confirme que você não é um robô.';
+export const MSG_CAPTCHA_FALHOU = 'Não foi possível verificar. Recarregue a página.';
+
 /** Traduz erros do Supabase Auth para português claro, com o que fazer em seguida. */
 export function mensagemErroAuth(
   erro: { message?: string; code?: string; status?: number } | null | undefined,
 ): string {
   const code = erro?.code ?? '';
   const msg = (erro?.message ?? '').toLowerCase();
+  if (code === 'captcha_failed' || msg.includes('captcha')) {
+    return MSG_CAPTCHA_FALHOU;
+  }
   if (code === 'invalid_credentials' || msg.includes('invalid login credentials')) {
     return 'E-mail ou senha incorretos. Confira e tente de novo, ou use “Esqueci a senha”.';
   }
