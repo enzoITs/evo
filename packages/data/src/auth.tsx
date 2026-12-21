@@ -41,13 +41,14 @@ export interface AuthApi {
   ready: boolean;
   session: Session | null;
   user: User | null;
-  signIn: (email: string, password: string) => Promise<void>;
+  /** `captchaToken`: token do Turnstile (ADR 0038); vale uma vez. */
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<void>;
   /** Devolve false quando a conta exige confirmar o e-mail antes de entrar. */
-  signUp: (input: SignUpInput, redirectTo: string) => Promise<boolean>;
+  signUp: (input: SignUpInput, redirectTo: string, captchaToken?: string) => Promise<boolean>;
   /** Confere o código de 6 dígitos do e-mail de confirmação; com o código certo a sessão começa. */
   verifySignupCode: (email: string, code: string) => Promise<void>;
   /** Manda de novo o e-mail de confirmação (código e link). */
-  resendConfirmation: (email: string, redirectTo?: string) => Promise<void>;
+  resendConfirmation: (email: string, redirectTo?: string, captchaToken?: string) => Promise<void>;
   /** Confere o link do e-mail (token_hash e tipo); com o link certo a sessão começa. */
   verifyEmailLink: (tokenHash: string, type: EmailLinkType) => Promise<void>;
   /** Sai só deste aparelho: os outros aparelhos continuam conectados. */
@@ -56,12 +57,12 @@ export interface AuthApi {
   sessionEnded: boolean;
   /** Confere com o servidor se a sessão ainda vale; se não vale, sai deste aparelho. */
   checkSession: () => Promise<void>;
-  resetPassword: (email: string, redirectTo: string) => Promise<void>;
+  resetPassword: (email: string, redirectTo: string, captchaToken?: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   /** Meu perfil (F4 T13): nome e WhatsApp. */
   updateProfile: (v: { name: string; phone: string }) => Promise<void>;
   /** Confere a senha atual e troca pela nova. */
-  changePassword: (current: string, next: string) => Promise<void>;
+  changePassword: (current: string, next: string, captchaToken?: string) => Promise<void>;
   /** Entra com os tokens que vêm no link do e-mail (recuperação de senha no app). */
   setSessionFromLink: (accessToken: string, refreshToken: string) => Promise<void>;
 }
@@ -167,10 +168,11 @@ export function AuthProvider({
   }, [queryClient, checkSession]);
 
   const signIn = useCallback<AuthApi['signIn']>(
-    async (email, password) => {
+    async (email, password, captchaToken) => {
       const { error } = await client.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
+        options: { captchaToken },
       });
       if (error) falhar(error);
     },
@@ -178,7 +180,7 @@ export function AuthProvider({
   );
 
   const signUp = useCallback<AuthApi['signUp']>(
-    async (input, redirectTo) => {
+    async (input, redirectTo, captchaToken) => {
       const { data, error } = await client.auth.signUp({
         email: input.email.trim().toLowerCase(),
         password: input.password,
@@ -186,6 +188,7 @@ export function AuthProvider({
           // O cadastro só envia depois de marcar "li e aceito" (signupSchema), então este é o momento do aceite.
           data: { name: input.name, business: input.business, phone: input.phone, terms_accepted_at: new Date().toISOString() },
           emailRedirectTo: redirectTo,
+          captchaToken,
         },
       });
       if (error) falhar(error);
@@ -210,11 +213,11 @@ export function AuthProvider({
   );
 
   const resendConfirmation = useCallback<AuthApi['resendConfirmation']>(
-    async (email, redirectTo) => {
+    async (email, redirectTo, captchaToken) => {
       const { error } = await client.auth.resend({
         type: 'signup',
         email: email.trim().toLowerCase(),
-        ...(redirectTo ? { options: { emailRedirectTo: redirectTo } } : {}),
+        options: { ...(redirectTo ? { emailRedirectTo: redirectTo } : {}), captchaToken },
       });
       if (error) falhar(error);
     },
@@ -241,9 +244,10 @@ export function AuthProvider({
   }, [client]);
 
   const resetPassword = useCallback<AuthApi['resetPassword']>(
-    async (email, redirectTo) => {
+    async (email, redirectTo, captchaToken) => {
       const { error } = await client.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
         redirectTo,
+        captchaToken,
       });
       if (error) falhar(error);
     },
@@ -267,10 +271,11 @@ export function AuthProvider({
   );
 
   const changePassword = useCallback<AuthApi['changePassword']>(
-    async (current, next) => {
+    async (current, next, captchaToken) => {
       const email = session?.user.email;
       if (!email) throw new AuthError('Entre de novo para trocar a senha.');
-      const conf = await client.auth.signInWithPassword({ email, password: current });
+      const conf = await client.auth.signInWithPassword({ email, password: current, options: { captchaToken } });
+      if (conf.error?.code === 'captcha_failed') falhar(conf.error);
       if (conf.error) throw new AuthError('A senha atual não confere.');
       const { error } = await client.auth.updateUser({ password: next });
       if (error) falhar(error);

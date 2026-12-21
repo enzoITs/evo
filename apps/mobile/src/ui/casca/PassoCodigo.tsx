@@ -3,6 +3,7 @@ import { AuthError, useAuth } from '@evo/data';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { Captcha, useCaptcha } from '@/ui/casca/Captcha';
 import { LinkEntrada } from '@/ui/casca/TelaEntrada';
 import { Aviso, Botao, Campo, Texto } from '@/ui/evo';
 
@@ -18,6 +19,7 @@ export function PassoCodigo({ email, inicial = REENVIO_CODIGO_SEGUNDOS, aoTrocar
   const [enviando, setEnviando] = useState(false);
   const [reenviando, setReenviando] = useState(false);
   const [espera, setEspera] = useState(inicial);
+  const cap = useCaptcha();
 
   useEffect(() => {
     if (espera <= 0) return;
@@ -43,15 +45,18 @@ export function PassoCodigo({ email, inicial = REENVIO_CODIGO_SEGUNDOS, aoTrocar
   const reenviar = async () => {
     setErro('');
     setAviso('');
+    const avisoCap = cap.exigir();
+    if (avisoCap) return setErro(avisoCap);
     setReenviando(true);
     try {
-      await resendConfirmation(email);
+      await resendConfirmation(email, undefined, cap.token);
       setAviso('Mandamos outro código para o seu e-mail.');
     } catch (e) {
       setErro(e instanceof AuthError ? e.message : 'Não deu para reenviar agora. Tente de novo em instantes.');
     } finally {
       setEspera(REENVIO_CODIGO_SEGUNDOS);
       setReenviando(false);
+      cap.reiniciar();
     }
   };
 
@@ -75,6 +80,7 @@ export function PassoCodigo({ email, inicial = REENVIO_CODIGO_SEGUNDOS, aoTrocar
       />
       {aviso ? <Aviso tom="sucesso" texto={aviso} /> : null}
       {erro ? <Aviso tom="erro" texto={erro} /> : null}
+      <Captcha onToken={cap.onToken} rodada={cap.rodada} />
       <Botao titulo="Confirmar e-mail" cheio tamanho="lg" onPress={confirmar} carregando={enviando} />
       <View className="items-center">
         <LinkEntrada texto={espera > 0 ? `Reenviar código em ${espera} s` : reenviando ? 'Reenviando…' : 'Reenviar código'} onPress={() => (espera > 0 || reenviando ? undefined : void reenviar())} />
