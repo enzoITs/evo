@@ -1,5 +1,5 @@
 import { MSG_CAPTCHA_FALHOU, MSG_CAPTCHA_OBRIGATORIO } from '@evo/core';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
@@ -39,7 +39,7 @@ interface Props {
 export function Captcha({ onToken, rodada }: Props) {
   const [erro, setErro] = useState(false);
   const [pronto, setPronto] = useState(false);
-  const url = useRef(`${webBase() ?? ''}/captcha`).current;
+  const url = `${webBase() ?? ''}/captcha`;
 
   const aoReceber = useCallback(
     (e: WebViewMessageEvent) => {
