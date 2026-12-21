@@ -57,6 +57,8 @@ describe('força da senha e mensagens', () => {
       'E-mail ou senha incorretos',
     );
     expect(mensagemErroAuth({ status: 429 })).toContain('Muitas tentativas');
+    expect(mensagemErroAuth({ code: 'captcha_failed' })).toContain('Não foi possível verificar');
+    expect(mensagemErroAuth({ message: 'captcha protection: request disallowed' })).toContain('Recarregue');
     expect(mensagemErroAuth(null)).toContain('Tente de novo');
   });
 });

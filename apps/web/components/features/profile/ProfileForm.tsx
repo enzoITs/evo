@@ -8,6 +8,7 @@ import { KeyRound, User } from "lucide-react";
 import { changePasswordSchema, profileSchema, type ChangePasswordValues, type ProfileValues } from "@evo/core";
 import { AuthError, useAuth } from "@/lib/store/auth";
 import { maskPhone, onlyDigits } from "@/lib/format";
+import { Captcha, useCaptcha } from "@/components/features/auth/Captcha";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Card, CardHeader } from "@/components/ui/primitives";
@@ -65,6 +66,7 @@ export function ProfileForm() {
 export function PasswordCard() {
   const changePassword = useAuth((s) => s.changePassword);
   const [show, setShow] = useState(false);
+  const cap = useCaptcha();
   const {
     register,
     handleSubmit,
@@ -79,14 +81,18 @@ export function PasswordCard() {
         noValidate
         className="mt-5 grid gap-4 sm:grid-cols-3"
         onSubmit={handleSubmit(async (v) => {
+          const aviso = cap.exigir();
+          if (aviso) return toast.error(aviso);
           try {
-            await changePassword(v.current, v.password);
+            await changePassword(v.current, v.password, cap.token);
             toast.success("Senha trocada");
             reset();
           } catch (e) {
             const m = msg(e);
             if (m === "A senha atual não confere.") setError("current", { message: m });
             else toast.error(m);
+          } finally {
+            cap.reiniciar();
           }
         })}
       >
@@ -99,6 +105,7 @@ export function PasswordCard() {
         <Field label="Repita a senha nova" htmlFor="pw-conf" error={errors.confirm?.message}>
           <Input id="pw-conf" type={show ? "text" : "password"} autoComplete="new-password" invalid={!!errors.confirm} {...register("confirm")} />
         </Field>
+        <Captcha ref={cap.ref} onToken={cap.onToken} theme="auto" className="sm:col-span-3" />
         <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
           <label className="flex items-center gap-2 text-[14px] text-ink-soft">
             <input type="checkbox" className="h-5 w-5 accent-[var(--color-brand)]" checked={show} onChange={(e) => setShow(e.target.checked)} />

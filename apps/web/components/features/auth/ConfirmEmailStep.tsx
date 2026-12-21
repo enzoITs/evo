@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Check, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { REENVIO_CODIGO_SEGUNDOS, verifyCodeSchema, type VerifyCodeValues } from "@evo/core";
+import { Captcha, useCaptcha } from "@/components/features/auth/Captcha";
 import { fieldItem, fieldStagger } from "@/components/features/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
@@ -30,6 +31,7 @@ export function ConfirmEmailStep({ email, initialCooldown = REENVIO_CODIGO_SEGUN
   const [cooldown, setCooldown] = useState(initialCooldown);
   const [resending, setResending] = useState(false);
   const [done, setDone] = useState(false);
+  const cap = useCaptcha();
   const {
     register,
     handleSubmit,
@@ -54,10 +56,12 @@ export function ConfirmEmailStep({ email, initialCooldown = REENVIO_CODIGO_SEGUN
   };
 
   const resend = async () => {
+    const aviso = cap.exigir();
+    if (aviso) return setFormError(aviso);
     setFormError("");
     setResending(true);
     try {
-      await resendConfirmation(email);
+      await resendConfirmation(email, cap.token);
       setCooldown(REENVIO_CODIGO_SEGUNDOS);
       toast.success("Mandamos outro código para o seu e-mail.");
     } catch (e) {
@@ -65,6 +69,7 @@ export function ConfirmEmailStep({ email, initialCooldown = REENVIO_CODIGO_SEGUN
       setFormError(e instanceof AuthError ? e.message : "Não deu para reenviar agora. Tente de novo em instantes.");
     } finally {
       setResending(false);
+      cap.reiniciar();
     }
   };
 
@@ -109,6 +114,8 @@ export function ConfirmEmailStep({ email, initialCooldown = REENVIO_CODIGO_SEGUN
           {done ? "E-mail confirmado" : isSubmitting ? "Confirmando…" : "Confirmar e-mail"}
         </Button>
       </motion.div>
+
+      <Captcha ref={cap.ref} onToken={cap.onToken} />
 
       <motion.div variants={fieldItem} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[14px]">
         <button
