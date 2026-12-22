@@ -1,4 +1,4 @@
-import { PLANS, formatBRL, freeMonths, limitText, type BillingCycle, type LimitKind, type PlanInfo } from '@evo/core';
+import { PLANS, cycleDiscountPercent, formatBRL, limitText, perMonthCents, type BillingCycle, type LimitKind, type PlanInfo } from '@evo/core';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Check, Layers, Lock, Star } from 'lucide-react-native';
@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { rota } from '@/lib/ir';
-import { RESUMO_PLANO, ROTA_DO_RECURSO, SELO_PLANO, novidadesDo, planoAnual } from '@/lib/vitrine';
+import { RESUMO_PLANO, ROTA_DO_RECURSO, SELO_PLANO, novidadesDo } from '@/lib/vitrine';
 import { Botao, Icone, Texto } from '@/ui/evo';
 
 const LIMITES: LimitKind[] = ['products', 'customers', 'sales', 'users'];
@@ -57,12 +57,12 @@ export function CartaoPlano({ plano, ciclo, largura, atual, sugerido, aguardando
         </Texto>
         {gratis ? null : (
           <Texto v="corpo" cor={suave} style={{ fontSize: 15 }}>
-            {ciclo === 'monthly' ? '/mês' : '/ano'}
+            {ciclo === 'monthly' ? '/mês' : ciclo === 'semiannual' ? '/semestre' : '/ano'}
           </Texto>
         )}
       </View>
       <Texto v="legenda" cor={suave}>
-        {gratis ? 'Sem cartão e sem prazo para acabar.' : ciclo === 'yearly' ? `Sai por ${formatBRL(planoAnual(plano))}/mês · ${freeMonths(plano)} meses grátis` : `ou ${formatBRL(plano.priceCents.yearly)} no anual`}
+        {gratis ? 'Sem cartão e sem prazo para acabar.' : ciclo === 'monthly' ? `ou ${formatBRL(plano.priceCents.yearly)} no anual (${formatBRL(perMonthCents(plano.priceCents.yearly, 'yearly'))}/mês)` : `Sai por ${formatBRL(perMonthCents(plano.priceCents[ciclo], ciclo))}/mês · ${String(cycleDiscountPercent(plano.id as 'pro', ciclo)).replace('.', ',')}% menos que o mensal`}
       </Texto>
 
       <View className="mt-5 gap-2.5">

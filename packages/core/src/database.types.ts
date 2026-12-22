@@ -80,6 +80,25 @@ export type Database = {
           },
         ];
       };
+      billing_settings: {
+        Row: {
+          grace_days: number;
+          id: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          grace_days?: number;
+          id?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          grace_days?: number;
+          id?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       cash_entries: {
         Row: {
           amount_cents: number;
@@ -1159,6 +1178,132 @@ export type Database = {
           },
         ];
       };
+      payment_webhook_events: {
+        Row: {
+          asaas_event_id: string;
+          attempts: number;
+          company_id: string | null;
+          error: string | null;
+          event: string;
+          id: string;
+          payload: NonNullable<Json>;
+          processed_at: string | null;
+          received_at: string;
+          resource_id: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asaas_event_id: string;
+          attempts?: number;
+          company_id?: string | null;
+          error?: string | null;
+          event: string;
+          id?: string;
+          payload?: NonNullable<Json>;
+          processed_at?: string | null;
+          received_at?: string;
+          resource_id?: string | null;
+          status?: string;
+        };
+        Update: {
+          asaas_event_id?: string;
+          attempts?: number;
+          company_id?: string | null;
+          error?: string | null;
+          event?: string;
+          id?: string;
+          payload?: NonNullable<Json>;
+          processed_at?: string | null;
+          received_at?: string;
+          resource_id?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payment_webhook_events_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: false;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      payments: {
+        Row: {
+          amount_cents: number;
+          asaas_payment_id: string;
+          asaas_subscription_id: string | null;
+          billing_cycle: string;
+          billing_type: string | null;
+          company_id: string;
+          created_at: string;
+          due_date: string;
+          failure_reason: string | null;
+          id: string;
+          invoice_url: string | null;
+          kind: string;
+          last_event: string | null;
+          paid_on: string | null;
+          period_end: string;
+          period_start: string;
+          plan: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          asaas_payment_id: string;
+          asaas_subscription_id?: string | null;
+          billing_cycle: string;
+          billing_type?: string | null;
+          company_id: string;
+          created_at?: string;
+          due_date: string;
+          failure_reason?: string | null;
+          id?: string;
+          invoice_url?: string | null;
+          kind: string;
+          last_event?: string | null;
+          paid_on?: string | null;
+          period_end: string;
+          period_start: string;
+          plan: string;
+          status: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          asaas_payment_id?: string;
+          asaas_subscription_id?: string | null;
+          billing_cycle?: string;
+          billing_type?: string | null;
+          company_id?: string;
+          created_at?: string;
+          due_date?: string;
+          failure_reason?: string | null;
+          id?: string;
+          invoice_url?: string | null;
+          kind?: string;
+          last_event?: string | null;
+          paid_on?: string | null;
+          period_end?: string;
+          period_start?: string;
+          plan?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payments_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: false;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       payroll_advances: {
         Row: {
           amount_cents: number;
@@ -1360,6 +1505,43 @@ export type Database = {
           level?: string;
           module_key?: string;
           plan?: string;
+        };
+        Relationships: [];
+      };
+      plans: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          monthly_cents: number;
+          name: string;
+          semiannual_cents: number;
+          sort: number;
+          updated_at: string;
+          yearly_cents: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id: string;
+          monthly_cents: number;
+          name: string;
+          semiannual_cents: number;
+          sort: number;
+          updated_at?: string;
+          yearly_cents: number;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          monthly_cents?: number;
+          name?: string;
+          semiannual_cents?: number;
+          sort?: number;
+          updated_at?: string;
+          yearly_cents?: number;
         };
         Relationships: [];
       };
@@ -2585,9 +2767,19 @@ export type Database = {
       };
       subscriptions: {
         Row: {
+          asaas_customer_id: string | null;
+          asaas_env: string | null;
+          asaas_subscription_id: string | null;
           billing_cycle: string;
+          billing_lock_until: string | null;
+          billing_mode: string | null;
+          cancel_at_period_end: boolean;
+          canceled_at: string | null;
           company_id: string;
           created_at: string;
+          last_synced_at: string | null;
+          next_cycle: string | null;
+          next_plan: string | null;
           notes: string | null;
           paid_until: string | null;
           plan: string;
@@ -2601,9 +2793,19 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          asaas_customer_id?: string | null;
+          asaas_env?: string | null;
+          asaas_subscription_id?: string | null;
           billing_cycle?: string;
+          billing_lock_until?: string | null;
+          billing_mode?: string | null;
+          cancel_at_period_end?: boolean;
+          canceled_at?: string | null;
           company_id: string;
           created_at?: string;
+          last_synced_at?: string | null;
+          next_cycle?: string | null;
+          next_plan?: string | null;
           notes?: string | null;
           paid_until?: string | null;
           plan?: string;
@@ -2616,9 +2818,19 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          asaas_customer_id?: string | null;
+          asaas_env?: string | null;
+          asaas_subscription_id?: string | null;
           billing_cycle?: string;
+          billing_lock_until?: string | null;
+          billing_mode?: string | null;
+          cancel_at_period_end?: boolean;
+          canceled_at?: string | null;
           company_id?: string;
           created_at?: string;
+          last_synced_at?: string | null;
+          next_cycle?: string | null;
+          next_plan?: string | null;
           notes?: string | null;
           paid_until?: string | null;
           plan?: string;
@@ -2949,10 +3161,7 @@ export type Database = {
     };
     Functions: {
       accept_invite: { Args: { p_invite: string }; Returns: string };
-      add_business_hours: {
-        Args: { p_from: string; p_hours: number };
-        Returns: string;
-      };
+      add_business_hours: { Args: { p_from: string; p_hours: number }; Returns: string };
       add_payable: {
         Args: {
           p_amount_cents: number;
@@ -3046,12 +3255,7 @@ export type Database = {
         Returns: undefined;
       };
       admin_set_training: {
-        Args: {
-          p_id: string;
-          p_note?: string;
-          p_scheduled_at?: string;
-          p_status: string;
-        };
+        Args: { p_id: string; p_note?: string; p_scheduled_at?: string; p_status: string };
         Returns: undefined;
       };
       admin_subscription: { Args: { p_company: string }; Returns: Json };
@@ -3115,20 +3319,12 @@ export type Database = {
         Args: { p_action: string; p_company: string; p_detail: Json };
         Returns: undefined;
       };
-      backup_companies_due: {
-        Args: Record<PropertyKey, never>;
-        Returns: string[];
-      };
+      backup_companies_due: { Args: Record<PropertyKey, never>; Returns: string[] };
       backup_company_data: { Args: { p_company: string }; Returns: Json };
       backup_payload: { Args: { p_company: string }; Returns: Json };
       backup_payload_service: { Args: { p_company: string }; Returns: Json };
       best_customers: {
-        Args: {
-          p_company: string;
-          p_from: string;
-          p_limit?: number;
-          p_to: string;
-        };
+        Args: { p_company: string; p_from: string; p_limit?: number; p_to: string };
         Returns: {
           customer_id: string;
           last_sale_at: string;
@@ -3137,10 +3333,52 @@ export type Database = {
           total_cents: number;
         }[];
       };
-      birthday_in_year: {
-        Args: { p_birthday: string; p_year: number };
+      billing_apply_payment: { Args: { p: Json; p_event?: string }; Returns: Json };
+      billing_apply_subscription: { Args: { p: Json; p_event?: string }; Returns: Json };
+      billing_cancel_prepare: { Args: { p_company: string }; Returns: Json };
+      billing_cancel_record: { Args: { p_company: string; p_user: string }; Returns: undefined };
+      billing_change_prepare: {
+        Args: { p_company: string; p_cycle: string; p_plan: string };
+        Returns: Json;
+      };
+      billing_change_record: {
+        Args: { p_company: string; p_cycle: string; p_plan: string; p_user: string };
+        Returns: undefined;
+      };
+      billing_customer_prepare: { Args: { p_company: string }; Returns: Json };
+      billing_cycle_interval: { Args: { p_cycle: string }; Returns: string };
+      billing_event_finish: {
+        Args: { p_company: string; p_error: string; p_event_id: string; p_status: string };
+        Returns: undefined;
+      };
+      billing_event_register: {
+        Args: { p_event: string; p_event_id: string; p_payload: Json; p_resource: string };
         Returns: string;
       };
+      billing_log: {
+        Args: { p_action: string; p_company: string; p_detail: Json };
+        Returns: undefined;
+      };
+      billing_next_manual: { Args: { p_company: string }; Returns: Json };
+      billing_notify: {
+        Args: { p_company: string; p_key: string; p_title: string };
+        Returns: undefined;
+      };
+      billing_prepare: {
+        Args: { p_company: string; p_cycle: string; p_mode: string; p_plan: string };
+        Returns: Json;
+      };
+      billing_recompute: { Args: { p_company: string }; Returns: undefined };
+      billing_record_manual: { Args: { p: Json; p_company: string }; Returns: Json };
+      billing_record_subscription: { Args: { p: Json; p_company: string }; Returns: undefined };
+      billing_release: { Args: { p_company: string }; Returns: undefined };
+      billing_retry_prepare: { Args: { p_company: string; p_payment: string }; Returns: Json };
+      billing_set_customer: {
+        Args: { p_company: string; p_customer: string; p_env: string };
+        Returns: undefined;
+      };
+      billing_sync_claim: { Args: { p_company: string }; Returns: Json };
+      birthday_in_year: { Args: { p_birthday: string; p_year: number }; Returns: string };
       can: { Args: { p_company: string; p_perm: string }; Returns: boolean };
       can_purchase: { Args: { p_company: string }; Returns: boolean };
       can_screen: {
@@ -3152,35 +3390,15 @@ export type Database = {
         Returns: boolean;
       };
       can_write: { Args: { p_company: string }; Returns: boolean };
-      cancel_company_deletion: {
-        Args: { p_company: string };
-        Returns: undefined;
-      };
-      cancel_payroll_payment: {
-        Args: { p_payment: string };
-        Returns: undefined;
-      };
-      cancel_purchase: {
-        Args: { p_purchase: string; p_reason: string };
-        Returns: undefined;
-      };
-      cancel_sale: {
-        Args: { p_reason: string; p_sale: string };
-        Returns: undefined;
-      };
+      cancel_company_deletion: { Args: { p_company: string }; Returns: undefined };
+      cancel_payroll_payment: { Args: { p_payment: string }; Returns: undefined };
+      cancel_purchase: { Args: { p_purchase: string; p_reason: string }; Returns: undefined };
+      cancel_sale: { Args: { p_reason: string; p_sale: string }; Returns: undefined };
       cash_expected: { Args: { p_session: string }; Returns: number };
-      cash_flow: {
-        Args: { p_company: string; p_from: string; p_to: string };
-        Returns: Json;
-      };
+      cash_flow: { Args: { p_company: string; p_from: string; p_to: string }; Returns: Json };
       cash_guard: { Args: { p_company: string }; Returns: undefined };
       cash_move: {
-        Args: {
-          p_amount_cents: number;
-          p_company: string;
-          p_kind: string;
-          p_note: string;
-        };
+        Args: { p_amount_cents: number; p_company: string; p_kind: string; p_note: string };
         Returns: undefined;
       };
       charge_apply_event: {
@@ -3201,10 +3419,7 @@ export type Database = {
         Args: { p_company: string; p_need_gateway?: boolean; p_user: string };
         Returns: undefined;
       };
-      charge_mark_canceled: {
-        Args: { p_charge: string; p_user: string };
-        Returns: undefined;
-      };
+      charge_mark_canceled: { Args: { p_charge: string; p_user: string }; Returns: undefined };
       charge_prepare: {
         Args: {
           p_amount_cents: number;
@@ -3217,14 +3432,8 @@ export type Database = {
         };
         Returns: Json;
       };
-      charge_record: {
-        Args: { p: Json; p_company: string; p_user: string };
-        Returns: Json;
-      };
-      close_cash_session: {
-        Args: { p_company: string; p_counted_cents?: number };
-        Returns: Json;
-      };
+      charge_record: { Args: { p: Json; p_company: string; p_user: string }; Returns: Json };
+      close_cash_session: { Args: { p_company: string; p_counted_cents?: number }; Returns: Json };
       company_public_brand: { Args: { p_company: string }; Returns: Json };
       company_team: {
         Args: { p_company: string };
@@ -3239,27 +3448,13 @@ export type Database = {
           user_id: string;
         }[];
       };
-      convert_quote_to_sale: {
-        Args: { p_payments: Json; p_quote: string };
-        Returns: Json;
-      };
+      convert_quote_to_sale: { Args: { p_payments: Json; p_quote: string }; Returns: Json };
       create_company: {
-        Args: {
-          p_document?: string;
-          p_modules?: string[];
-          p_name: string;
-          p_segment?: string;
-        };
+        Args: { p_document?: string; p_modules?: string[]; p_name: string; p_segment?: string };
         Returns: string;
       };
-      create_entry_from_line: {
-        Args: { p_category?: string; p_line: string };
-        Returns: undefined;
-      };
-      create_purchase: {
-        Args: { p_company: string; p_purchase: Json };
-        Returns: string;
-      };
+      create_entry_from_line: { Args: { p_category?: string; p_line: string }; Returns: undefined };
+      create_purchase: { Args: { p_company: string; p_purchase: Json }; Returns: string };
       create_sale: { Args: { p_company: string; p_sale: Json }; Returns: Json };
       current_plan: { Args: { p_company: string }; Returns: string };
       current_unit: { Args: { p_company: string }; Returns: string };
@@ -3295,22 +3490,14 @@ export type Database = {
         Returns: Json;
       };
       decide_quote: {
-        Args: {
-          p_approve: boolean;
-          p_code: string;
-          p_ip?: string;
-          p_server_key?: string;
-        };
+        Args: { p_approve: boolean; p_code: string; p_ip?: string; p_server_key?: string };
         Returns: Json;
       };
       decline_quote_internal: { Args: { p_quote: string }; Returns: undefined };
       delete_my_account: { Args: { p_confirm: string }; Returns: undefined };
       delete_payable: { Args: { p_id: string }; Returns: undefined };
       deletion_scheduled: { Args: { p_company: string }; Returns: boolean };
-      dismiss_notifications: {
-        Args: { p_company: string; p_ids?: string[] };
-        Returns: undefined;
-      };
+      dismiss_notifications: { Args: { p_company: string; p_ids?: string[] }; Returns: undefined };
       employee_list: {
         Args: { p_company: string };
         Returns: {
@@ -3334,27 +3521,14 @@ export type Database = {
         };
         Returns: string[];
       };
-      export_company_data: {
-        Args: { p_company: string; p_what: string };
-        Returns: Json;
-      };
+      export_company_data: { Args: { p_company: string; p_what: string }; Returns: Json };
       finance_dre: {
-        Args: {
-          p_company: string;
-          p_from: string;
-          p_to: string;
-          p_unit?: string;
-        };
+        Args: { p_company: string; p_from: string; p_to: string; p_unit?: string };
         Returns: Json;
       };
       finance_guard: { Args: { p_company: string }; Returns: undefined };
       find_duplicate_customers: {
-        Args: {
-          p_company: string;
-          p_document: string;
-          p_exclude?: string;
-          p_phone: string;
-        };
+        Args: { p_company: string; p_document: string; p_exclude?: string; p_phone: string };
         Returns: {
           customer_id: string;
           document: string;
@@ -3365,10 +3539,7 @@ export type Database = {
       };
       finish_onboarding: { Args: { p_company: string }; Returns: string };
       gateway_connect_check: { Args: { p_company: string }; Returns: Json };
-      gateway_remove: {
-        Args: { p_company: string; p_user: string };
-        Returns: undefined;
-      };
+      gateway_remove: { Args: { p_company: string; p_user: string }; Returns: undefined };
       gateway_save: {
         Args: {
           p_company: string;
@@ -3388,17 +3559,9 @@ export type Database = {
           webhook_ref: string;
         }[];
       };
-      has_role: {
-        Args: { p_company: string; p_role: string };
-        Returns: boolean;
-      };
+      has_role: { Args: { p_company: string; p_role: string }; Returns: boolean };
       history_entries: {
-        Args: {
-          p_before?: number;
-          p_company: string;
-          p_entity?: string;
-          p_limit?: number;
-        };
+        Args: { p_before?: number; p_company: string; p_entity?: string; p_limit?: number };
         Returns: {
           changes: Json;
           created_at: string;
@@ -3415,17 +3578,9 @@ export type Database = {
       history_fields: { Args: { p_table: string }; Returns: string[] };
       history_guard: { Args: { p_company: string }; Returns: undefined };
       implantation_status: { Args: { p_company: string }; Returns: Json };
-      import_rows: {
-        Args: { p_company: string; p_kind: string; p_rows: Json };
-        Returns: Json;
-      };
+      import_rows: { Args: { p_company: string; p_kind: string; p_rows: Json }; Returns: Json };
       import_statement: {
-        Args: {
-          p_company: string;
-          p_file_name: string;
-          p_lines: Json;
-          p_source: string;
-        };
+        Args: { p_company: string; p_file_name: string; p_lines: Json; p_source: string };
         Returns: Json;
       };
       is_evo_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -3446,10 +3601,7 @@ export type Database = {
         Args: { p_company: string; p_ids?: string[] };
         Returns: undefined;
       };
-      mark_payable_paid: {
-        Args: { p_id: string; p_paid?: boolean };
-        Returns: undefined;
-      };
+      mark_payable_paid: { Args: { p_id: string; p_paid?: boolean }; Returns: undefined };
       mark_payroll_paid: { Args: { p_payment: string }; Returns: undefined };
       mark_site_leads_read: { Args: { p_company: string }; Returns: undefined };
       match_statement_line: {
@@ -3457,24 +3609,12 @@ export type Database = {
         Returns: undefined;
       };
       module_dependencies: { Args: { p_key: string }; Returns: string[] };
-      module_enabled: {
-        Args: { p_company: string; p_key: string };
-        Returns: boolean;
-      };
-      module_level: {
-        Args: { p_company: string; p_module: string };
-        Returns: string;
-      };
-      module_writable: {
-        Args: { p_company: string; p_key: string };
-        Returns: boolean;
-      };
+      module_enabled: { Args: { p_company: string; p_key: string }; Returns: boolean };
+      module_level: { Args: { p_company: string; p_module: string }; Returns: string };
+      module_writable: { Args: { p_company: string; p_key: string }; Returns: boolean };
       my_access: { Args: { p_company: string }; Returns: Json };
       my_employee_id: { Args: { p_company: string }; Returns: string };
-      my_panel: {
-        Args: { p_company: string; p_employee?: string };
-        Returns: Json;
-      };
+      my_panel: { Args: { p_company: string; p_employee?: string }; Returns: Json };
       my_pending_invites: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3486,18 +3626,9 @@ export type Database = {
         }[];
       };
       my_subscription: { Args: { p_company: string }; Returns: Json };
-      next_birthday: {
-        Args: { p_birthday: string; p_hoje: string };
-        Returns: string;
-      };
-      next_number: {
-        Args: { p_company: string; p_key: string };
-        Returns: number;
-      };
-      open_cash_session: {
-        Args: { p_company: string; p_opening_cents?: number };
-        Returns: string;
-      };
+      next_birthday: { Args: { p_birthday: string; p_hoje: string }; Returns: string };
+      next_number: { Args: { p_company: string; p_key: string }; Returns: number };
+      open_cash_session: { Args: { p_company: string; p_opening_cents?: number }; Returns: string };
       open_support_ticket: {
         Args: {
           p_attachment?: string;
@@ -3509,23 +3640,15 @@ export type Database = {
       };
       payables_guard: { Args: { p_company: string }; Returns: undefined };
       payroll_guard: { Args: { p_company: string }; Returns: undefined };
-      plan_allows: {
-        Args: { p_company: string; p_feature: string };
-        Returns: boolean;
-      };
-      plan_limit: {
-        Args: { p_company: string; p_kind: string };
-        Returns: number;
-      };
+      plan_allows: { Args: { p_company: string; p_feature: string }; Returns: boolean };
+      plan_limit: { Args: { p_company: string; p_kind: string }; Returns: number };
+      plan_price_cents: { Args: { p_cycle: string; p_plan: string }; Returns: number };
       plan_rank: { Args: { p_plan: string }; Returns: number };
       prepare_payroll_payment: {
         Args: { p_days?: number; p_employee: string; p_period: string };
         Returns: string;
       };
-      product_by_barcode: {
-        Args: { p_barcode: string; p_company: string };
-        Returns: string;
-      };
+      product_by_barcode: { Args: { p_barcode: string; p_company: string }; Returns: string };
       product_costs: {
         Args: { p_company: string };
         Returns: {
@@ -3563,22 +3686,11 @@ export type Database = {
         Returns: Json;
       };
       purchases_summary: {
-        Args: {
-          p_company: string;
-          p_from: string;
-          p_group?: string;
-          p_to: string;
-        };
+        Args: { p_company: string; p_from: string; p_group?: string; p_to: string };
         Returns: Json;
       };
-      purge_change_history: {
-        Args: Record<PropertyKey, never>;
-        Returns: number;
-      };
-      purge_scheduled_companies: {
-        Args: Record<PropertyKey, never>;
-        Returns: number;
-      };
+      purge_change_history: { Args: Record<PropertyKey, never>; Returns: number };
+      purge_scheduled_companies: { Args: Record<PropertyKey, never>; Returns: number };
       quote_effective_status: {
         Args: { p_status: string; p_valid_until: string };
         Returns: string;
@@ -3623,15 +3735,9 @@ export type Database = {
         }[];
       };
       refresh_notifications: { Args: { p_company: string }; Returns: undefined };
-      refresh_notifications_base: {
-        Args: { p_company: string };
-        Returns: undefined;
-      };
+      refresh_notifications_base: { Args: { p_company: string }; Returns: undefined };
       refresh_reminders: { Args: { p_company: string }; Returns: undefined };
-      register_invite_send: {
-        Args: { p_company: string; p_email: string };
-        Returns: undefined;
-      };
+      register_invite_send: { Args: { p_company: string; p_email: string }; Returns: undefined };
       reminder_settings: { Args: { p_company: string }; Returns: Json };
       reminders_tick: { Args: Record<PropertyKey, never>; Returns: number };
       reminders_today: {
@@ -3664,39 +3770,19 @@ export type Database = {
           source_key: string;
         }[];
       };
-      reply_support_ticket: {
-        Args: { p_body: string; p_ticket: string };
-        Returns: undefined;
-      };
-      request_company_deletion: {
-        Args: { p_company: string; p_confirm: string };
-        Returns: string;
-      };
-      request_daily_backup: {
-        Args: Record<PropertyKey, never>;
-        Returns: boolean;
-      };
+      reply_support_ticket: { Args: { p_body: string; p_ticket: string }; Returns: undefined };
+      request_company_deletion: { Args: { p_company: string; p_confirm: string }; Returns: string };
+      request_daily_backup: { Args: Record<PropertyKey, never>; Returns: boolean };
       request_plan: {
         Args: { p_company: string; p_cycle: string; p_plan: string };
         Returns: undefined;
       };
       request_training: {
-        Args: {
-          p_company: string;
-          p_date: string;
-          p_notes?: string;
-          p_time: string;
-        };
+        Args: { p_company: string; p_date: string; p_notes?: string; p_time: string };
         Returns: string;
       };
-      require_evo_admin: {
-        Args: Record<PropertyKey, never>;
-        Returns: undefined;
-      };
-      require_module_writable: {
-        Args: { p_company: string; p_key: string };
-        Returns: boolean;
-      };
+      require_evo_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
+      require_module_writable: { Args: { p_company: string; p_key: string }; Returns: boolean };
       reset_company_brand: { Args: { p_company: string }; Returns: undefined };
       resolve_support_ticket: { Args: { p_ticket: string }; Returns: undefined };
       restock_list: {
@@ -3713,14 +3799,8 @@ export type Database = {
           unit: string;
         }[];
       };
-      restore_notifications: {
-        Args: { p_company: string; p_ids: string[] };
-        Returns: undefined;
-      };
-      revert_change: {
-        Args: { p_field?: string; p_id: number };
-        Returns: undefined;
-      };
+      restore_notifications: { Args: { p_company: string; p_ids: string[] }; Returns: undefined };
+      revert_change: { Args: { p_field?: string; p_id: number }; Returns: undefined };
       sale_costs: {
         Args: { p_company: string; p_sales: string[] };
         Returns: {
@@ -3750,22 +3830,12 @@ export type Database = {
         }[];
       };
       sales_summary: {
-        Args: {
-          p_company: string;
-          p_from: string;
-          p_group?: string;
-          p_to: string;
-        };
+        Args: { p_company: string; p_from: string; p_group?: string; p_to: string };
         Returns: Json;
       };
       save_quote: { Args: { p_company: string; p_quote: Json }; Returns: Json };
       save_site: {
-        Args: {
-          p_company: string;
-          p_content: Json;
-          p_model: string;
-          p_slug: string;
-        };
+        Args: { p_company: string; p_content: Json; p_model: string; p_slug: string };
         Returns: Json;
       };
       seller_sales: {
@@ -3775,87 +3845,40 @@ export type Database = {
           total_cents: number;
         }[];
       };
-      set_company_brand: {
-        Args: { p_brand: Json; p_company: string };
-        Returns: Json;
-      };
+      set_company_brand: { Args: { p_brand: Json; p_company: string }; Returns: Json };
       set_company_module: {
         Args: { p_company: string; p_enabled: boolean; p_key: string };
         Returns: undefined;
       };
-      set_company_settings: {
-        Args: { p_company: string; p_settings: Json };
-        Returns: Json;
-      };
+      set_company_settings: { Args: { p_company: string; p_settings: Json }; Returns: Json };
       set_customer_reminders_paused: {
         Args: { p_customer: string; p_paused: boolean };
         Returns: undefined;
       };
-      set_gateway_fees: {
-        Args: { p_company: string; p_fees: Json };
-        Returns: undefined;
-      };
-      set_history_retention: {
-        Args: { p_company: string; p_days: number };
-        Returns: undefined;
-      };
-      set_initial_stock: {
-        Args: { p_product: string; p_quantity: number };
-        Returns: number;
-      };
+      set_gateway_fees: { Args: { p_company: string; p_fees: Json }; Returns: undefined };
+      set_history_retention: { Args: { p_company: string; p_days: number }; Returns: undefined };
+      set_initial_stock: { Args: { p_product: string; p_quantity: number }; Returns: number };
       set_member_access: {
-        Args: {
-          p_company: string;
-          p_permissions: Json;
-          p_profile: string;
-          p_user: string;
-        };
+        Args: { p_company: string; p_permissions: Json; p_profile: string; p_user: string };
         Returns: undefined;
       };
       set_member_blocked: {
         Args: { p_blocked: boolean; p_company: string; p_user: string };
         Returns: undefined;
       };
-      set_my_unit: {
-        Args: { p_company: string; p_unit: string };
-        Returns: undefined;
-      };
-      set_opening_balance: {
-        Args: { p_cents: number; p_company: string };
-        Returns: undefined;
-      };
-      set_purchase_paid: {
-        Args: { p_paid: boolean; p_purchase: string };
-        Returns: undefined;
-      };
-      set_recipe: {
-        Args: { p_items: Json; p_product: string };
-        Returns: undefined;
-      };
-      set_reminder_settings: {
-        Args: { p: Json; p_company: string };
-        Returns: undefined;
-      };
-      set_reminder_status: {
-        Args: { p_reminder: string; p_status: string };
-        Returns: undefined;
-      };
-      set_sale_seller: {
-        Args: { p_employee: string; p_sale: string };
-        Returns: undefined;
-      };
-      set_site_published: {
-        Args: { p_company: string; p_published: boolean };
-        Returns: undefined;
-      };
+      set_my_unit: { Args: { p_company: string; p_unit: string }; Returns: undefined };
+      set_opening_balance: { Args: { p_cents: number; p_company: string }; Returns: undefined };
+      set_purchase_paid: { Args: { p_paid: boolean; p_purchase: string }; Returns: undefined };
+      set_recipe: { Args: { p_items: Json; p_product: string }; Returns: undefined };
+      set_reminder_settings: { Args: { p: Json; p_company: string }; Returns: undefined };
+      set_reminder_status: { Args: { p_reminder: string; p_status: string }; Returns: undefined };
+      set_sale_seller: { Args: { p_employee: string; p_sale: string }; Returns: undefined };
+      set_site_published: { Args: { p_company: string; p_published: boolean }; Returns: undefined };
       set_statement_line_status: {
         Args: { p_line: string; p_note?: string; p_status: string };
         Returns: undefined;
       };
-      site_clean_content: {
-        Args: { c: Json; p_company: string };
-        Returns: Json;
-      };
+      site_clean_content: { Args: { c: Json; p_company: string }; Returns: Json };
       site_slug_reserved: { Args: { p_slug: string }; Returns: boolean };
       statement_guard: { Args: { p_company: string }; Returns: undefined };
       stock_count: { Args: { p_company: string; p_items: Json }; Returns: Json };
@@ -3906,10 +3929,7 @@ export type Database = {
           unit_id: string;
         }[];
       };
-      validate_member_permissions: {
-        Args: { p_perms: Json };
-        Returns: undefined;
-      };
+      validate_member_permissions: { Args: { p_perms: Json }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;
@@ -3934,9 +3954,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
@@ -3959,9 +3977,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I;
     }
@@ -3983,9 +3999,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U;
     }
@@ -4007,9 +4021,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -4023,9 +4035,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]

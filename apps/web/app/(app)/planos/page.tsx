@@ -5,8 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AtSign, ChevronDown, Mail, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
-import { useBusinessProfile, usePermissions, useRequestPlan, useSubscription } from "@evo/data";
-import { EVO_CONTACT, PLANS, PLAN_LABEL, PLAN_ORDER, evoWhatsApp, freeMonths, planById, planPriceLabel, billingCycle, type Billing, type PlanId, type PlanTier } from "@/lib/plans";
+import { useBusinessProfile, usePermissions, useSubscription } from "@evo/data";
+import { EVO_CONTACT, PLANS, PLAN_LABEL, PLAN_ORDER, evoWhatsApp, freeMonthsOn, planById, planPriceLabel, billingCycle, type Billing, type PlanId, type PlanTier } from "@/lib/plans";
 import { recommendPlan } from "@/lib/business";
 import { LoadError, errorText } from "@/components/ui/LoadError";
 import { Card, PageSkeleton, SectionTag, Tabs, TwoTone } from "@/components/ui/primitives";
@@ -20,7 +20,7 @@ const FAQ = [
   { q: "O Essencial é grátis mesmo?", a: "É. Sem cartão e sem prazo. Ele tem limites (20 produtos, 10 clientes e 15 vendas por mês) e, quando chegar neles, eu te aviso. Nada é apagado." },
   { q: "Posso trocar de plano depois?", a: "Pode, quando quiser. Seus dados continuam salvos e os módulos abrem ou fecham na hora da troca." },
   { q: "Qual a diferença entre Básico, Intermediário e Avançado?", a: "É o quanto cada módulo faz. Em Vendas, o Básico registra vendas; o Intermediário manda orçamento por link; o Avançado cobra por Pix, boleto ou cartão e dá baixa sozinho." },
-  { q: "Como funciona a assinatura?", a: "Você escolhe o plano aqui e finaliza pelo WhatsApp (Pix ou boleto, mensal ou anual). A Evo confirma o pagamento e o plano muda sozinho. Sem fidelidade no mensal." },
+  { q: "Como funciona a assinatura?", a: "Você escolhe o plano e o ciclo (mensal, semestral ou anual: quanto mais meses de uma vez, menos você paga por mês) e paga aqui mesmo, com cartão automático ou com Pix ou cartão a cada vencimento. Assim que o pagamento é confirmado, o plano muda sozinho. Você cancela quando quiser e usa até o fim do período pago." },
   { q: "Como funciona o suporte?", a: "Pro: e-mail. Completo: WhatsApp em horário comercial. Deluxe: prioritário, com resposta em até 2h úteis e implantação com treinamento." },
 ];
 
@@ -121,7 +121,6 @@ function PlansInner() {
   const { data: subscription } = useSubscription();
   const { data: profile } = useBusinessProfile();
   const { isOwner } = usePermissions();
-  const requestPlan = useRequestPlan();
   // no teste tudo está liberado, mas nenhum plano foi contratado ainda
   const plan: PlanId = !subscription || subscription.state === "trial" ? "teste" : subscription.plan;
   const request = subscription?.requestedPlan ? { plan: subscription.requestedPlan } : null;
@@ -156,9 +155,10 @@ function PlansInner() {
       return;
     }
     if (id === "essencial") {
-      // quem já paga combina a mudança com a Evo; no teste, o Essencial vem sozinho no fim do prazo
+      // quem já paga volta ao Essencial cancelando a assinatura (vale até o fim do período pago); no teste, o Essencial vem sozinho no fim do prazo
       if (plan !== "teste") {
-        window.open(evoWhatsApp("Olá! Quero voltar para o plano Essencial do Evo."), "_blank", "noopener,noreferrer");
+        toast.info("Para voltar ao Essencial, cancele a assinatura.", { description: "Você mantém o plano atual até o fim do período já pago." });
+        router.push("/assinatura");
         return;
       }
       setFreeDone(true);
@@ -179,17 +179,8 @@ function PlansInner() {
   };
 
   const finish = () => {
-    if (!sub) return;
-    const id = sub.plan;
-    if (id === "essencial") return;
-    requestPlan.mutate(
-      { plan: id, cycle: billingCycle(billing) },
-      {
-        onSuccess: () => toast.success(`Pedido do ${PLAN_LABEL[id]} enviado`, { description: "Assim que a Evo confirmar o pagamento, seu plano muda sozinho." }),
-        onError: (e) => toast.error(errorText(e)),
-      },
-    );
-    closeSub();
+    if (!sub || sub.plan === "essencial") return;
+    router.push(`/assinatura/contratar?plano=${sub.plan}&ciclo=${billingCycle(billing)}`);
   };
 
   const stateFor = (id: PlanTier): CardState => {
@@ -200,7 +191,8 @@ function PlansInner() {
   };
   // coral só num CTA: o plano sugerido (ou o Deluxe), desde que não seja o atual
   const primaryId: PlanTier = suggestion && suggestion.plan !== plan ? suggestion.plan : "deluxe";
-  const months = freeMonths(planById("pro"));
+  const months = freeMonthsOn(planById("pro"), "anual");
+  const semiMonths = freeMonthsOn(planById("pro"), "semestral");
 
   return (
     <motion.div animate={{ opacity: leaving ? 0 : 1, y: leaving && !reduce ? -8 : 0 }} transition={{ duration: 0.35, ease }} className="space-y-8">
@@ -235,7 +227,7 @@ function PlansInner() {
           {tab === "planos" ? (
             <>
               <div className="sticky top-0 z-30 -mx-4 flex flex-col items-center gap-3 bg-[#eceefd]/90 px-4 py-2 backdrop-blur md:static md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-                <BillingToggle value={billing} onChange={setBilling} months={months} />
+                <BillingToggle value={billing} onChange={setBilling} months={months} semiMonths={semiMonths} />
               </div>
               <div className="flex justify-center">
                 <Recommendation suggestion={suggestion} billing={billing} />

@@ -40,7 +40,7 @@ function Form({ id, sub }: { id: string; sub: AdminSubscription }) {
     <div className="mt-4 grid gap-4 sm:grid-cols-2">
       {sub.requested_plan && (
         <p className="rounded-xl bg-lav-clara px-4 py-3 text-[14px] sm:col-span-2">
-          Pedido do cliente: plano {PLAN_LABEL[sub.requested_plan]} ({sub.requested_cycle === "yearly" ? "anual" : "mensal"}). Já vem marcado abaixo; salve com situação Assinante para confirmar.
+          Pedido do cliente: plano {PLAN_LABEL[sub.requested_plan]} ({sub.requested_cycle === "yearly" ? "anual" : sub.requested_cycle === "semiannual" ? "semestral" : "mensal"}). Já vem marcado abaixo; salve com situação Assinante para confirmar.
         </p>
       )}
       <Field label="Plano" htmlFor="sub-plan">
@@ -55,6 +55,7 @@ function Form({ id, sub }: { id: string; sub: AdminSubscription }) {
       <Field label="Ciclo" htmlFor="sub-cycle">
         <Select id="sub-cycle" value={cycle} onChange={(e) => setCycle(e.target.value as typeof cycle)}>
           <option value="monthly">Mensal</option>
+          <option value="semiannual">Semestral</option>
           <option value="yearly">Anual</option>
         </Select>
       </Field>

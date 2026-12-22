@@ -1,6 +1,7 @@
-// Aviso de pagamento do Asaas. Sem JWT (quem chama é o Asaas): vale o token que o Evo registrou na conta da empresa,
+// Aviso de pagamento do Asaas (duas origens: ?c=<empresa> = conta do cliente, ADR 0027; sem ?c= = conta do Evo, ADR 0039). Sem JWT (quem chama é o Asaas): vale o token que o Evo registrou na conta da empresa,
 // conferido no banco pelo hash. O id do evento não se repete. Sempre responde rápido; erro de token = 401.
 import { UUID, adminClient, json } from '../_shared/asaas.ts';
+import { handleBillingWebhook } from '../_shared/billing-webhook.ts';
 
 interface Evento {
   id?: string;
@@ -11,6 +12,8 @@ interface Evento {
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405);
   const company = new URL(req.url).searchParams.get('c') ?? '';
+  // Sem ?c= é o webhook da conta do próprio Evo (assinatura do Evo, ADR 0039); com ?c= é o da conta do cliente (ADR 0027).
+  if (!new URL(req.url).searchParams.has('c')) return await handleBillingWebhook(req);
   const token = req.headers.get('asaas-access-token') ?? '';
   if (!UUID.test(company) || !token) return json({ error: 'Não autorizado.' }, 401);
   let ev: Evento;

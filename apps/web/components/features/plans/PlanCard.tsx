@@ -7,11 +7,11 @@ import Link from "next/link";
 import {
   FEATURE_HREF,
   featuresIntroducedIn,
-  freeMonths,
+  freeMonthsOn,
   isFree,
   limitText,
   money2,
-  monthlyOnAnnual,
+  monthlyOn,
   previousPlan,
   type Billing,
   type LimitKind,
@@ -50,7 +50,7 @@ export const PlanCard = forwardRef<HTMLDivElement, Props>(function PlanCard({ pl
   const news = featuresIntroducedIn(plan.id);
   const proFeatures = featuresIntroducedIn("pro");
   const price = plan.price[billing];
-  const months = freeMonths(plan);
+  const months = freeMonthsOn(plan, billing);
 
   // pausa o brilho do Deluxe quando o card sai da tela e ajusta o curso do feixe à altura do card
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -115,12 +115,12 @@ export const PlanCard = forwardRef<HTMLDivElement, Props>(function PlanCard({ pl
           <div className="mt-5">
             <PriceTag
               value={price}
-              suffix={billing === "mensal" ? "/mês" : "/ano"}
+              suffix={billing === "mensal" ? "/mês" : billing === "semestral" ? "/semestre" : "/ano"}
               className="whitespace-nowrap text-[28px] leading-9 tracking-[-0.03em]"
               suffixClass={cn("text-[15px] tracking-normal", dark ? "text-lav-suave" : "text-ink-soft")}
             />
             <p className={cn("t-caption mt-1 min-h-[20px]", dark ? "text-lav-suave/80" : "text-ink-soft")}>
-              {billing === "anual" ? `Sai por R$ ${money2(monthlyOnAnnual(plan))}/mês · ${months} meses grátis` : `ou R$ ${money2(plan.price.anual)} no anual`}
+              {billing === "mensal" ? `ou R$ ${money2(plan.price.anual)} no anual (${money2(monthlyOn(plan, "anual"))}/mês)` : `Sai por R$ ${money2(monthlyOn(plan, billing))}/mês · ${months === 0.5 ? "meio mês" : `${String(months).replace(".", ",")} ${months === 1 ? "mês" : "meses"}`} de desconto`}
             </p>
           </div>
         )}

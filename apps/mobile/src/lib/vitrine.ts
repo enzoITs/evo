@@ -140,7 +140,7 @@ export const DUVIDAS_PLANOS = [
   { p: 'O Essencial é grátis mesmo?', r: 'É. Sem cartão e sem prazo. Ele tem limites (20 produtos, 10 clientes e 15 vendas por mês) e, quando chegar neles, eu te aviso. Nada é apagado.' },
   { p: 'Posso trocar de plano depois?', r: 'Pode, quando quiser. Seus dados continuam salvos e os módulos abrem ou fecham na hora da troca.' },
   { p: 'Qual a diferença entre Básico, Intermediário e Avançado?', r: 'É o quanto cada módulo faz. Em Vendas, o Básico registra vendas; o Intermediário manda orçamento por link; o Avançado cobra por Pix, boleto ou cartão e dá baixa sozinho.' },
-  { p: 'Como funciona a assinatura?', r: 'Você escolhe o plano aqui e finaliza pelo WhatsApp (Pix ou boleto, mensal ou anual). A Evo confirma o pagamento e o plano muda sozinho. Sem fidelidade no mensal.' },
+  { p: 'Como funciona a assinatura?', r: 'Você escolhe o plano e o ciclo (mensal, semestral ou anual: quanto mais meses de uma vez, menos você paga por mês) e paga aqui mesmo, com cartão automático ou com Pix ou cartão a cada vencimento. Assim que o pagamento é confirmado, o plano muda sozinho. Você cancela quando quiser e usa até o fim do período pago.' },
   { p: 'Como funciona o suporte?', r: 'Pro: e-mail. Completo: WhatsApp em horário comercial. Deluxe: prioritário, com resposta em até 2h úteis e implantação com treinamento.' },
 ] as const;
 
