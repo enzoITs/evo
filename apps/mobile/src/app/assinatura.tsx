@@ -6,11 +6,14 @@ import {
   PAYMENT_STATUS_TONE,
   PLAN_LABEL,
   TRIAL_PLAN_LABEL,
+  canCancelSubscription,
+  cancelTerms,
   formatBRL,
   formatDate,
   isAsaasUrl,
   isOpen,
   isPaid,
+  isSubscribed,
   openPayment,
   paymentHint,
   subscriptionBanner,
@@ -108,7 +111,7 @@ export default function Assinatura() {
   const cancelar = async () => {
     try {
       await cancela.mutateAsync();
-      avisar('Assinatura cancelada', { detalhe: s.paidUntil ? `Você usa o plano até ${formatDate(s.paidUntil)}.` : 'O plano continua até o fim do período pago.' });
+      avisar('Assinatura cancelada', { detalhe: cancelTerms(s) });
       setConfirmaCancelar(false);
     } catch (e) {
       avisar('Não deu para cancelar', { detalhe: textoErro(e), tom: 'erro' });
@@ -131,8 +134,8 @@ export default function Assinatura() {
           {s.billingMode ? <LinhaDado rotulo="Ciclo" valor={CYCLE_LABEL[s.billingCycle]} /> : null}
           {s.billingMode ? <LinhaDado rotulo="Pagamento" valor={MODE_LABEL[s.billingMode]} /> : null}
           {s.status === 'trial' ? <LinhaDado rotulo="Teste vai até" valor={s.trialEndsAt ? formatDate(s.trialEndsAt) : '—'} /> : null}
-          {s.status === 'active' ? <LinhaDado rotulo={s.cancelAtPeriodEnd ? 'Acesso até' : 'Pago até'} valor={s.paidUntil ? formatDate(s.paidUntil) : 'Sem vencimento'} /> : null}
-          {s.status === 'active' && s.graceEndsAt && !s.cancelAtPeriodEnd ? <LinhaDado rotulo="Tolerância até" valor={formatDate(s.graceEndsAt)} /> : null}
+          {isSubscribed(s) ? <LinhaDado rotulo={s.cancelAtPeriodEnd ? 'Acesso até' : 'Pago até'} valor={s.paidUntil ? formatDate(s.paidUntil) : 'Sem vencimento'} /> : null}
+          {isSubscribed(s) && s.graceEndsAt && !s.cancelAtPeriodEnd ? <LinhaDado rotulo="Tolerância até" valor={formatDate(s.graceEndsAt)} /> : null}
           {aberta ? <LinhaDado rotulo="Próximo vencimento" valor={`${formatDate(aberta.dueDate)} · ${formatBRL(aberta.amountCents)}`} /> : null}
           {s.nextPlan && s.nextCycle && s.billingMode === 'auto' && (s.nextPlan !== s.contractedPlan || s.nextCycle !== s.billingCycle) ? (
             <LinhaDado rotulo="Próximo ciclo" valor={`${PLAN_LABEL[s.nextPlan]} · ${CYCLE_LABEL[s.nextCycle].toLowerCase()}`} />
@@ -145,9 +148,9 @@ export default function Assinatura() {
           ) : null}
         </Card>
 
-        {s.cancelAtPeriodEnd ? <Aviso tom="aviso" texto={`Assinatura cancelada. Você continua com o plano até ${s.paidUntil ? formatDate(s.paidUntil) : 'o fim do período pago'} e não será cobrado de novo.`} /> : null}
+        {s.cancelAtPeriodEnd ? <Aviso tom="aviso" texto={`Assinatura cancelada. ${cancelTerms(s)}`} /> : null}
 
-        {isOwner ? <Botao titulo={s.status === 'active' ? 'Trocar de plano' : 'Escolher um plano'} variante={aberta ? 'escuro' : 'primario'} cheio onPress={() => router.push(rota('/planos'))} /> : null}
+        {isOwner ? <Botao titulo={isSubscribed(s) ? 'Trocar de plano' : 'Escolher um plano'} variante={aberta ? 'escuro' : 'primario'} cheio onPress={() => router.push(rota('/planos'))} /> : null}
 
         {isOwner && cobrancas.isError ? <Aviso tom="aviso" texto={`Não deu para carregar as cobranças. ${textoErro(cobrancas.error)}`} /> : null}
 
@@ -206,7 +209,7 @@ export default function Assinatura() {
           </>
         ) : null}
 
-        {isOwner && s.billingMode && s.status === 'active' && !s.cancelAtPeriodEnd ? (
+        {isOwner && canCancelSubscription(s) ? (
           <>
             <TituloSecao>Cancelar assinatura</TituloSecao>
             <Texto v="legenda" cor="inkSoft">
@@ -227,7 +230,7 @@ export default function Assinatura() {
         aberta={confirmaCancelar}
         aoFechar={() => setConfirmaCancelar(false)}
         titulo="Cancelar a assinatura?"
-        texto={`Você continua com o plano ${PLAN_LABEL[s.plan]} até ${s.paidUntil ? formatDate(s.paidUntil) : 'o fim do período pago'} e não será cobrado de novo. Depois disso a conta volta ao Essencial. Esta ação não devolve valores já pagos.`}
+        texto={`${cancelTerms(s)} Depois disso a conta volta ao Essencial. Esta ação não devolve valores já pagos.`}
         rotuloConfirmar="Cancelar assinatura"
         carregando={cancela.isPending}
         onConfirmar={() => void cancelar()}

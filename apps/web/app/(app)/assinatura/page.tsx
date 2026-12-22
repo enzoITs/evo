@@ -14,6 +14,8 @@ import {
   PAYMENT_STATUS_TONE,
   PLAN_LABEL,
   TRIAL_PLAN_LABEL,
+  canCancelSubscription,
+  cancelTerms,
   exportFileName,
   exportHeader,
   exportRows,
@@ -21,6 +23,7 @@ import {
   isAsaasUrl,
   isOpen,
   isPaid,
+  isSubscribed,
   openPayment,
   paymentHint,
   subscriptionBanner,
@@ -124,7 +127,7 @@ function SubscriptionInner() {
   const cancelar = async () => {
     try {
       await cancela.mutateAsync();
-      toast.success("Assinatura cancelada", { description: s.paidUntil ? `Você usa o plano até ${formatDate(s.paidUntil)}.` : "O plano continua até o fim do período pago." });
+      toast.success("Assinatura cancelada", { description: cancelTerms(s) });
       setConfirmaCancelar(false);
     } catch (e) {
       toast.error(errorText(e));
@@ -137,7 +140,7 @@ function SubscriptionInner() {
         tag={<SectionTag>Assinatura</SectionTag>}
         first="Sua assinatura."
         second="Situação, cobranças e seus dados."
-        actions={isOwner ? <Button variant="primary" href="/planos">{s.status === "active" ? "Trocar de plano" : "Escolher um plano"}</Button> : undefined}
+        actions={isOwner ? <Button variant="primary" href="/planos">{isSubscribed(s) ? "Trocar de plano" : "Escolher um plano"}</Button> : undefined}
       />
 
       {conferindo && (
@@ -177,7 +180,7 @@ function SubscriptionInner() {
               <dd>{s.trialEndsAt ? formatDate(s.trialEndsAt) : "—"}</dd>
             </>
           )}
-          {s.status === "active" && (
+          {isSubscribed(s) && (
             <>
               <dt className="text-ink-soft">{s.cancelAtPeriodEnd ? "Acesso até" : "Pago até"}</dt>
               <dd>{s.paidUntil ? formatDate(s.paidUntil) : "Sem vencimento"}</dd>
@@ -215,7 +218,7 @@ function SubscriptionInner() {
         {banner && <p className="mt-4 text-[14px] text-ink-soft">{banner.text}</p>}
         {s.cancelAtPeriodEnd && (
           <Callout tone="aviso" className="mt-4" title="Assinatura cancelada">
-            Você continua com o plano até {s.paidUntil ? formatDate(s.paidUntil) : "o fim do período pago"} e não será cobrado de novo. Para voltar, escolha um plano.
+            {cancelTerms(s)} Para voltar, escolha um plano.
           </Callout>
         )}
       </Card>
@@ -289,7 +292,7 @@ function SubscriptionInner() {
         </Card>
       )}
 
-      {isOwner && s.billingMode && s.status === "active" && !s.cancelAtPeriodEnd && (
+      {isOwner && canCancelSubscription(s) && (
         <Card className="p-5 sm:p-6">
           <CardHeader title="Cancelar assinatura" subtitle="Você mantém o plano até o fim do período já pago. Seus dados ficam salvos e podem ser baixados." />
           <div className="mt-4">
@@ -323,7 +326,7 @@ function SubscriptionInner() {
         open={confirmaCancelar}
         onClose={() => setConfirmaCancelar(false)}
         title="Cancelar a assinatura?"
-        description={`Você continua com o plano ${PLAN_LABEL[s.plan]} até ${s.paidUntil ? formatDate(s.paidUntil) : "o fim do período pago"} e não será cobrado de novo. Depois disso a conta volta ao Essencial.`}
+        description={`${cancelTerms(s)} Depois disso a conta volta ao Essencial.`}
         size="sm"
         footer={
           <>

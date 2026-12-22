@@ -79,7 +79,7 @@ function CheckoutInner() {
 
   const info = PAID_PLANS.find((p) => p.id === plan)!;
   // Já tem cartão automático em dia: aqui só se agenda a troca (vale no próximo ciclo).
-  const trocar = !!sub && sub.billingMode === "auto" && sub.status === "active" && !sub.cancelAtPeriodEnd && sub.hasAsaasCustomer;
+  const trocar = !!sub && sub.billingMode === "auto" && (sub.status === "active" || sub.state === "active") && !sub.cancelAtPeriodEnd && sub.hasAsaasCustomer;
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setF((p) => ({ ...p, [k]: v }));
     setErrors((p) => ({ ...p, [k]: "" }));

@@ -83,7 +83,7 @@ export default function Contratar() {
 
   const info = PAID_PLANS.find((p) => p.id === plano)!;
   // Já tem cartão automático em dia: aqui só se agenda a troca (vale no próximo ciclo).
-  const soTroca = s.billingMode === 'auto' && s.status === 'active' && !s.cancelAtPeriodEnd && s.hasAsaasCustomer;
+  const soTroca = s.billingMode === 'auto' && (s.status === 'active' || s.state === 'active') && !s.cancelAtPeriodEnd && s.hasAsaasCustomer;
   const total = info.priceCents[ciclo];
   const ocupado = auto.isPending || manual.isPending || trocar.isPending;
   const campo = <K extends keyof Form>(k: K, v: Form[K]) => {
