@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exportHeader, exportRows, subscriptionBanner, type SubscriptionInfo } from '../subscription';
+import { canCancelSubscription, cancelTerms, exportHeader, exportRows, isSubscribed, subscriptionBanner, type SubscriptionInfo } from '../subscription';
 
 const base: SubscriptionInfo = { plan: 'deluxe', contractedPlan: 'essencial', billingCycle: 'monthly', requestedPlan: null, requestedCycle: null, state: 'trial', status: 'trial', trialEndsAt: '2026-12-22', paidUntil: null, graceEndsAt: null, daysLeft: 14, priceCents: null, writable: true, graceDays: 7, billingMode: null, nextPlan: null, nextCycle: null, cancelAtPeriodEnd: false, canceledAt: null, hasAsaasCustomer: false };
 
@@ -24,6 +24,24 @@ describe('faixa de assinatura', () => {
   it('atrasada e cancelada são erro', () => {
     expect(subscriptionBanner({ ...base, state: 'overdue', writable: false })?.tone).toBe('erro');
     expect(subscriptionBanner({ ...base, state: 'canceled', writable: false })?.tone).toBe('erro');
+  });
+});
+
+describe('cancelamento', () => {
+  const teste = { ...base, billingMode: 'auto' as const };
+  it('dá para cancelar durante o teste grátis', () => {
+    expect(canCancelSubscription(teste)).toBe(true);
+    expect(cancelTerms(teste)).toBe('Seu teste grátis continua até 22/12/2026 e você não será cobrado.');
+  });
+  it('pago durante o teste vale até o fim do período pago', () => {
+    const pago = { ...teste, contractedPlan: 'pro' as const, paidUntil: '2027-02-01' };
+    expect(isSubscribed(pago)).toBe(true);
+    expect(cancelTerms(pago)).toContain('plano Pro até 01/02/2027');
+  });
+  it('não oferece sem assinatura nem já cancelada', () => {
+    expect(canCancelSubscription(base)).toBe(false);
+    expect(canCancelSubscription({ ...teste, cancelAtPeriodEnd: true })).toBe(false);
+    expect(isSubscribed(teste)).toBe(false);
   });
 });
 

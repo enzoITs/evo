@@ -2,6 +2,7 @@
 
 export type SubscriptionState = 'trial' | 'trial_expired' | 'active' | 'grace' | 'overdue' | 'canceled';
 
+import { formatDate } from './dates';
 import { PLAN_LABEL, type BillingCycle, type PlanId } from './plans';
 
 export interface SubscriptionInfo {
@@ -118,6 +119,27 @@ export function subscriptionBanner(s: SubscriptionInfo): SubscriptionBanner | nu
         text: 'A conta está só para consulta. Seus dados continuam salvos e podem ser exportados.',
       };
   }
+}
+
+/** Dá para cancelar desde que há assinatura, inclusive durante o teste grátis (antes da primeira cobrança). */
+export function canCancelSubscription(s: Pick<SubscriptionInfo, 'billingMode' | 'cancelAtPeriodEnd' | 'status'>): boolean {
+  return s.billingMode !== null && !s.cancelAtPeriodEnd && s.status !== 'canceled';
+}
+
+/** Já contratou de verdade. `status` segue 'trial' quando o pagamento veio durante o teste. */
+export function isSubscribed(s: Pick<SubscriptionInfo, 'billingMode' | 'paidUntil' | 'status'>): boolean {
+  return s.status === 'active' || (s.status === 'trial' && s.billingMode !== null && s.paidUntil !== null);
+}
+
+/** O que acontece ao cancelar (e depois de cancelar): até quando a pessoa usa o quê. */
+export function cancelTerms(s: Pick<SubscriptionInfo, 'state' | 'plan' | 'contractedPlan' | 'trialEndsAt' | 'paidUntil'>): string {
+  if (s.state === 'trial' && !s.paidUntil) {
+    const fim = s.trialEndsAt ? formatDate(s.trialEndsAt) : 'o fim do prazo';
+    return `Seu teste grátis continua até ${fim} e você não será cobrado.`;
+  }
+  const plano = PLAN_LABEL[s.state === 'trial' ? s.contractedPlan : s.plan];
+  const fim = s.paidUntil ? formatDate(s.paidUntil) : 'o fim do período pago';
+  return `Você continua com o plano ${plano} até ${fim} e não será cobrado de novo.`;
 }
 
 export const EXPORT_KINDS = [
