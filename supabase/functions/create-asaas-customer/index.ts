@@ -1,7 +1,7 @@
 // Cadastra a empresa como cliente na conta Asaas do Evo (uma vez). Só o dono. O CPF/CNPJ vai direto ao Asaas.
 import { UUID, adminClient, cors, dbError, json, readBody, userClient } from '../_shared/asaas.ts';
 import { asaasFailure, ensureCustomer } from '../_shared/billing.ts';
-import { cpfCnpjOk, onlyDigits } from '../_shared/billing-utils.ts';
+import { cpfCnpjOk, friendlyCardError, onlyDigits } from '../_shared/billing-utils.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -31,6 +31,6 @@ Deno.serve(async (req) => {
     return json({ ok: true, customer_created: !prep.asaas_customer_id, has_customer: !!id });
   } catch (e) {
     const f = asaasFailure(e);
-    return json({ error: f.message }, f.status);
+    return json({ error: friendlyCardError(f.message) }, f.status);
   }
 });

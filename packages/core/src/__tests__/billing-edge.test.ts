@@ -194,6 +194,10 @@ describe('contratação', () => {
   });
   it('recusa de cartão vira texto claro', () => {
     expect(friendlyCardError('Transação não autorizada')).toContain('recusado');
-    expect(friendlyCardError('CPF inválido.')).toBe('CPF inválido.');
+    expect(
+      friendlyCardError('Necessário preenchimento do CPF/CNPJ no cadastro para criação de cobranças de cartão de crédito.'),
+    ).toBe('Não deu para concluir. Confira o CPF ou CNPJ e tente de novo.');
+    expect(friendlyCardError('O celular informado é inválido.')).toContain('celular');
+    expect(friendlyCardError('Valor mínimo não atingido.')).toBe('Valor mínimo não atingido.');
   });
 });

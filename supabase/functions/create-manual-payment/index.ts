@@ -7,7 +7,7 @@ import {
   ensureCustomer,
   platformAsaas,
 } from '../_shared/billing.ts';
-import { cpfCnpjOk, isCycle, isPlan, onlyDigits } from '../_shared/billing-utils.ts';
+import { cpfCnpjOk, friendlyCardError, isCycle, isPlan, onlyDigits } from '../_shared/billing-utils.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -85,6 +85,6 @@ Deno.serve(async (req) => {
     const f = asaasFailure(e);
     keepLock = f.keepLock;
     if (!keepLock) await admin.rpc('billing_release', { p_company: company });
-    return json({ error: f.message }, f.status);
+    return json({ error: friendlyCardError(f.message) }, f.status);
   }
 });

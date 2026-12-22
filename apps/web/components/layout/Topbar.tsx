@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Building2, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Crown, LogOut, Menu, Plus, Search, Settings, CheckCircle2, AlertTriangle, Info, X, Palette } from "lucide-react";
+import { Bell, Building2, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Crown, LogOut, Menu, Plus, Search, Settings, CheckCircle2, AlertTriangle, Info, X, Palette, CreditCard } from "lucide-react";
 import { Popover } from "@/components/ui/Popover";
 import { Avatar } from "@/components/ui/primitives";
 import { useCommand } from "./CommandMenu";
@@ -230,6 +230,9 @@ function UserMenu() {
           </Link>
           <Link href="/planos" onClick={close} className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-lav-suave hover:bg-surface-2 hover:text-lav-clara">
             <Crown className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Planos
+          </Link>
+          <Link href="/assinatura" onClick={close} className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-lav-suave hover:bg-surface-2 hover:text-lav-clara">
+            <CreditCard className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Minha assinatura
           </Link>
           <button
             onClick={() => {
