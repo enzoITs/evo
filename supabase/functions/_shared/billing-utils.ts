@@ -317,5 +317,14 @@ export function friendlyCardError(msg: string): string {
   ) {
     return 'O cartão foi recusado. Confira os dados ou tente outro cartão.';
   }
+  if (m.includes('cpf') || m.includes('cnpj')) {
+    return 'Não deu para concluir. Confira o CPF ou CNPJ e tente de novo.';
+  }
+  if (m.includes('celular') || m.includes('telefone') || m.includes('phone')) {
+    return 'O celular informado não foi aceito. Confira o número com DDD e tente de novo.';
+  }
+  if (m.includes('cep') || m.includes('postal')) {
+    return 'O CEP informado não foi aceito. Confira e tente de novo.';
+  }
   return msg.slice(0, 200);
 }

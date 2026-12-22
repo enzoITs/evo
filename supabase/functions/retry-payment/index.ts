@@ -1,6 +1,7 @@
 // Regularizar uma cobrança em aberto (atrasada ou com cartão recusado): reabre o link do Asaas com Pix e cartão e vencimento de hoje.
 import { UUID, adminClient, cors, dbError, json, readBody, userClient } from '../_shared/asaas.ts';
 import { asaasFailure, platformAsaas, syncPayment } from '../_shared/billing.ts';
+import { friendlyCardError } from '../_shared/billing-utils.ts';
 
 const hojeSP = (): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -60,6 +61,6 @@ Deno.serve(async (req) => {
     return json({ ok: true, paid: false, invoice_url: link });
   } catch (e) {
     const f = asaasFailure(e);
-    return json({ error: f.message }, f.status);
+    return json({ error: friendlyCardError(f.message) }, f.status);
   }
 });

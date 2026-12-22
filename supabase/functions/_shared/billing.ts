@@ -89,13 +89,19 @@ export async function ensureCustomer(
   admin: SupabaseClient = adminClient(),
 ): Promise<string> {
   const { env } = platformConfig();
-  if (prep.asaas_customer_id && prep.asaas_env === env) return prep.asaas_customer_id;
-  let id: string | null = null;
-  const achados = await platformAsaas<{ data?: { id: string }[] }>(
-    `/customers?externalReference=${encodeURIComponent(company)}&limit=1`,
-  );
-  if (achados.data?.[0]?.id) id = achados.data[0].id;
+  let id: string | null = prep.asaas_customer_id && prep.asaas_env === env ? prep.asaas_customer_id : null;
+  const gravado = id !== null;
   if (!id) {
+    const achados = await platformAsaas<{ data?: { id: string }[] }>(
+      `/customers?externalReference=${encodeURIComponent(company)}&limit=1`,
+    );
+    if (achados.data?.[0]?.id) id = achados.data[0].id;
+  }
+  if (id) {
+    // Cliente que já existia pode ter ficado sem CPF/CNPJ, e o Asaas recusa cobrança no cartão sem ele.
+    await platformAsaas(`/customers/${id}`, { method: 'POST', body: { cpfCnpj: extra.cpfCnpj } });
+    if (gravado) return id;
+  } else {
     const c = await platformAsaas<{ id: string }>('/customers', {
       method: 'POST',
       body: {
