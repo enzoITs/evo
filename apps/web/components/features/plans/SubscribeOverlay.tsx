@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Lock, LockOpen, MessageCircle, Volume2, VolumeX, X } from "lucide-react";
+import { CreditCard, Lock, LockOpen, Volume2, VolumeX, X } from "lucide-react";
 import { Cube } from "@/components/brand/Logo";
 import { useFocusTrap } from "@/components/ui/Modal";
-import { LEVEL_LABEL, MODULE_OFFERS, evoWhatsApp, featuresIntroducedIn, offerLevel, planPriceLabel, planWhatsAppMessage, type Billing, type Plan } from "@/lib/plans";
+import { BILLING_LABEL, LEVEL_LABEL, MODULE_OFFERS, featuresIntroducedIn, offerLevel, planPriceLabel, type Billing, type Plan } from "@/lib/plans";
 import { cn } from "@/lib/format";
 
 /** Confete leve em canvas (~1,5 s), nas cores Evo. Sem biblioteca. */
@@ -205,28 +205,26 @@ export function SubscribeOverlay({ plan, billing, onClose, onFinish }: Props) {
             </div>
             <div>
               <dt className="text-lav-suave/80">Ciclo</dt>
-              <dd className="t-h6 mt-0.5 capitalize">{billing}</dd>
+              <dd className="t-h6 mt-0.5">{BILLING_LABEL[billing]}</dd>
             </div>
             <div className="col-span-2">
               <dt className="text-lav-suave/80">Valor</dt>
               <dd className="t-data mt-0.5 text-[22px]">{planPriceLabel(plan, billing)}</dd>
             </div>
           </dl>
-          <p className="t-caption mt-3 text-center text-lav-suave/80">A Evo confirma o pagamento pelo WhatsApp e o seu plano muda sozinho.</p>
+          <p className="t-caption mt-3 text-center text-lav-suave/80">No próximo passo você escolhe como pagar. Assim que o pagamento é confirmado, o seu plano muda sozinho.</p>
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto">
             <button type="button" onClick={onClose} className="plan-btn border border-lav-deco/40 text-lav-clara transition-colors hover:border-lav-deco/70 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lav-deco">
               Voltar
             </button>
-            <a
-              href={evoWhatsApp(planWhatsAppMessage(plan, billing))}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               onClick={onFinish}
               className="plan-btn bg-coral text-ink transition-colors hover:bg-coral-hover active:bg-coral-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lav-clara"
             >
-              <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-              Finalizar pelo WhatsApp
-            </a>
+              <CreditCard className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              Continuar para o pagamento
+            </button>
           </div>
           <button
             type="button"

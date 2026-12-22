@@ -168,9 +168,9 @@ export interface AdminSubscription {
   price_cents: number | null;
   notes: string | null;
   plan: "essencial" | "pro" | "completo" | "deluxe";
-  billing_cycle: "monthly" | "yearly";
+  billing_cycle: "monthly" | "semiannual" | "yearly";
   requested_plan: "pro" | "completo" | "deluxe" | null;
-  requested_cycle: "monthly" | "yearly" | null;
+  requested_cycle: "monthly" | "semiannual" | "yearly" | null;
 }
 
 export function useAdminSubscription(id: string) {

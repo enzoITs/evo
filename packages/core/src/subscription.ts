@@ -19,6 +19,16 @@ export interface SubscriptionInfo {
   daysLeft: number | null;
   priceCents: number | null;
   writable: boolean;
+  /** Tolerância em dias depois do vencimento (configurável no banco). */
+  graceDays: number;
+  /** Só o dono recebe os campos de cobrança abaixo. */
+  billingMode: 'auto' | 'manual' | null;
+  nextPlan: Exclude<PlanId, 'essencial'> | null;
+  nextCycle: BillingCycle | null;
+  /** Cancelada: vale até `paidUntil` e não renova. */
+  cancelAtPeriodEnd: boolean;
+  canceledAt: string | null;
+  hasAsaasCustomer: boolean;
 }
 
 export const TRIAL_DAYS = 14;
@@ -42,6 +52,13 @@ export function parseSubscription(raw: unknown): SubscriptionInfo {
     daysLeft: r.days_left == null ? null : Number(r.days_left),
     priceCents: r.price_cents == null ? null : Number(r.price_cents),
     writable: r.writable === true,
+    graceDays: r.grace_days == null ? GRACE_DAYS : Number(r.grace_days),
+    billingMode: (r.billing_mode as SubscriptionInfo['billingMode']) ?? null,
+    nextPlan: (r.next_plan as SubscriptionInfo['nextPlan']) ?? null,
+    nextCycle: (r.next_cycle as BillingCycle | null) ?? null,
+    cancelAtPeriodEnd: r.cancel_at_period_end === true,
+    canceledAt: (r.canceled_at as string | null) ?? null,
+    hasAsaasCustomer: r.has_asaas_customer === true,
   };
 }
 
@@ -75,7 +92,9 @@ export function subscriptionBanner(s: SubscriptionInfo): SubscriptionBanner | nu
         ? {
             tone: 'aviso',
             title: left <= 0 ? 'Sua assinatura vence hoje' : `Sua assinatura vence em ${dias(left)}`,
-            text: `Vencimento em ${dm(s.paidUntil)}. Há ${GRACE_DAYS} dias de tolerância depois disso.`,
+            text: s.cancelAtPeriodEnd
+              ? `Sua assinatura foi cancelada e vale até ${dm(s.paidUntil)}. Depois disso a conta volta ao Essencial.`
+              : `Vencimento em ${dm(s.paidUntil)}. Há ${s.graceDays} ${s.graceDays === 1 ? 'dia' : 'dias'} de tolerância depois disso.`,
           }
         : null;
     case 'grace':

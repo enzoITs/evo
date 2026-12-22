@@ -125,6 +125,8 @@ function Navegacao() {
         {/* Toda tela do app fica aqui dentro. Tela fora desta lista não tem guarda e abre sem login. */}
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="equipe" />
+        <Stack.Screen name="assinatura" />
+        <Stack.Screen name="contratar" />
         <Stack.Screen name="modulos" />
         <Stack.Screen name="comecar" />
         <Stack.Screen name="modulo/[key]" />

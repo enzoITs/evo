@@ -6,7 +6,7 @@
 
 export const PLAN_IDS = ['essencial', 'pro', 'completo', 'deluxe'] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
-export type BillingCycle = 'monthly' | 'yearly';
+export type BillingCycle = 'monthly' | 'semiannual' | 'yearly';
 export type ModuleLevel = 'basico' | 'intermediario' | 'avancado';
 export type LimitKind = 'products' | 'customers' | 'sales' | 'users' | 'units';
 
@@ -56,7 +56,7 @@ export const PLANS: readonly PlanInfo[] = [
     id: 'essencial',
     name: 'Essencial',
     audience: 'Para conhecer o Evo e organizar as primeiras vendas.',
-    priceCents: { monthly: 0, yearly: 0 },
+    priceCents: { monthly: 0, semiannual: 0, yearly: 0 },
     levels: at('basico', ['dashboard', 'customers', 'products', 'sales']),
     limits: { products: 20, customers: 10, sales: 15, users: 1, units: 1 },
     highlight: 'Grátis para sempre',
@@ -65,7 +65,7 @@ export const PLANS: readonly PlanInfo[] = [
     id: 'pro',
     name: 'Pro',
     audience: 'Para quem quer o negócio inteiro num lugar só.',
-    priceCents: { monthly: 4990, yearly: 49900 },
+    priceCents: { monthly: 4990, semiannual: 27445, yearly: 49900 },
     levels: at('basico', PRO_MODULES),
     limits: { products: null, customers: null, sales: null, users: 1, units: 1 },
   },
@@ -73,7 +73,7 @@ export const PLANS: readonly PlanInfo[] = [
     id: 'completo',
     name: 'Completo',
     audience: 'Para quem vende todo dia e já tem gente ajudando.',
-    priceCents: { monthly: 10990, yearly: 109900 },
+    priceCents: { monthly: 10990, semiannual: 60445, yearly: 109900 },
     levels: { ...at('basico', LEVELED_MODULES), sales: 'intermediario', purchases: 'intermediario' },
     limits: { products: null, customers: null, sales: null, users: 3, units: 1 },
     highlight: 'Mais popular',
@@ -82,7 +82,7 @@ export const PLANS: readonly PlanInfo[] = [
     id: 'deluxe',
     name: 'Deluxe',
     audience: 'Tudo no máximo, com implantação feita pelo Evo.',
-    priceCents: { monthly: 18990, yearly: 189900 },
+    priceCents: { monthly: 18990, semiannual: 104445, yearly: 189900 },
     levels: at('avancado', LEVELED_MODULES),
     limits: { products: null, customers: null, sales: null, users: null, units: 2 },
     highlight: 'Mais completo',
@@ -179,7 +179,7 @@ export function planPriceLabel(plan: PlanInfo, cycle: BillingCycle = 'monthly'):
   const cents = plan.priceCents[cycle];
   if (cents === 0) return 'Grátis';
   const v = (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
-  return cycle === 'monthly' ? `R$ ${v}/mês` : `R$ ${v}/ano`;
+  return cycle === 'monthly' ? `R$ ${v}/mês` : cycle === 'semiannual' ? `R$ ${v}/semestre` : `R$ ${v}/ano`;
 }
 
 /** Meses grátis que o anual dá em relação a 12 mensalidades. */
@@ -188,5 +188,6 @@ export function freeMonths(plan: PlanInfo): number {
 }
 
 export function planWhatsAppMessage(plan: PlanInfo, cycle: BillingCycle): string {
-  return `Olá! Quero assinar o plano ${plan.name} do Evo no ciclo ${cycle === 'monthly' ? 'mensal' : 'anual'} (${planPriceLabel(plan, cycle)}).`;
+  const nome = cycle === 'monthly' ? 'mensal' : cycle === 'semiannual' ? 'semestral' : 'anual';
+  return `Olá! Quero assinar o plano ${plan.name} do Evo no ciclo ${nome} (${planPriceLabel(plan, cycle)}).`;
 }

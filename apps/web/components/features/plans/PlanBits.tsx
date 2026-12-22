@@ -6,11 +6,19 @@ import type { Billing } from "@/lib/plans";
 import { money2 } from "@/lib/plans";
 import { cn } from "@/lib/format";
 
-/** Mensal/Anual como pílula deslizante. O selo "2 meses grátis" pulsa uma vez ao aparecer. */
-export function BillingToggle({ value, onChange, months }: { value: Billing; onChange: (b: Billing) => void; months: number }) {
+/** "2 meses", "meio mês", "1,5 mês" */
+function formatFree(n: number) {
+  if (n === 0.5) return "meio mês";
+  const t = String(n).replace(".", ",");
+  return `${t} ${n === 1 ? "mês" : "meses"}`;
+}
+
+/** Mensal/Semestral/Anual como pílula deslizante. O selo "2 meses grátis" pulsa uma vez ao aparecer. */
+export function BillingToggle({ value, onChange, months, semiMonths }: { value: Billing; onChange: (b: Billing) => void; months: number; semiMonths: number }) {
   const reduce = useReducedMotion();
   const items: { v: Billing; label: string }[] = [
     { v: "mensal", label: "Mensal" },
+    { v: "semestral", label: "Semestral" },
     { v: "anual", label: "Anual" },
   ];
   return (
@@ -27,21 +35,22 @@ export function BillingToggle({ value, onChange, months }: { value: Billing; onC
             onKeyDown={(e) => {
               if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                 e.preventDefault();
-                onChange(v === "mensal" ? "anual" : "mensal");
+                const i = items.findIndex((x) => x.v === v) + (e.key === "ArrowRight" ? 1 : -1);
+                onChange(items[(i + items.length) % items.length]!.v);
               }
             }}
             className={cn("relative flex h-10 items-center gap-2 rounded-full px-5 text-[15px] transition-colors", on ? "text-lav-clara" : "text-ink hover:text-indigo")}
           >
             {on && <motion.span layoutId="billing-pill" className="absolute inset-0 rounded-full bg-ink" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 36 }} />}
             <span className="relative">{label}</span>
-            {v === "anual" && months > 0 && (
+            {v !== "mensal" && (v === "anual" ? months : semiMonths) > 0 && (
               <motion.span
                 className={cn("relative rounded-full px-2 py-0.5 text-[12px] font-semibold", on ? "bg-sucesso text-ink" : "bg-sucesso/20 text-sucesso-ink")}
                 initial={false}
                 animate={reduce ? undefined : { scale: [1, 1.14, 1] }}
                 transition={{ delay: 0.6, duration: 0.6, times: [0, 0.4, 1] }}
               >
-                {months} meses grátis
+                {formatFree(v === "anual" ? months : semiMonths)} grátis
               </motion.span>
             )}
           </button>

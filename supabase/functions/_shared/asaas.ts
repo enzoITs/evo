@@ -18,6 +18,16 @@ const BASE: Record<AsaasEnv, string> = {
   production: 'https://api.asaas.com/v3',
 };
 
+/** Só para testes locais: com ASAAS_ENV=sandbox, ASAAS_TEST_BASE_URL pode apontar para um Asaas de mentira na própria máquina. */
+function baseUrl(env: AsaasEnv): string {
+  const teste = Deno.env.get('ASAAS_TEST_BASE_URL');
+  if (teste && env === 'sandbox') {
+    const host = new URL(teste).hostname;
+    if (['localhost', '127.0.0.1', 'host.docker.internal'].includes(host)) return teste;
+  }
+  return BASE[env];
+}
+
 export class AsaasError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
@@ -26,10 +36,12 @@ export class AsaasError extends Error {
 
 /** Chamada à API do Asaas com a chave da empresa. Erros viram mensagem em português. */
 export async function asaas<T>(env: AsaasEnv, key: string, path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const r = await fetch(`${BASE[env]}${path}`, {
+  const r = await fetch(`${baseUrl(env)}${path}`, {
     method: init.method ?? 'GET',
     headers: { 'Content-Type': 'application/json', 'User-Agent': 'Evo ERP', access_token: key },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+    // O Asaas recomenda 60 s no mínimo; sem limite, uma chamada travada seguraria a função inteira.
+    signal: AbortSignal.timeout(60_000),
   });
   const texto = await r.text();
   let corpo: unknown = null;

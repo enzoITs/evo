@@ -30,3 +30,4 @@ export * from './site';
 export * from './history';
 export * from './support';
 export * from './breakdown';
+export * from './billing';

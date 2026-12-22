@@ -1,11 +1,10 @@
-import { EVO_CONTACT, PLANS, PLAN_LABEL, TRIAL_PLAN_LABEL, evoWhatsAppLink, freeMonths, planById, planPriceLabel, type BillingCycle, type PlanId } from '@evo/core';
-import { useBusinessProfile, usePermissions, useRequestPlan, useSubscription } from '@evo/data';
+import { CYCLE_LABEL, EVO_CONTACT, PLANS, PLAN_LABEL, TRIAL_PLAN_LABEL, cycleDiscountPercent, evoWhatsAppLink, planById, planPriceLabel, type BillingCycle, type PlanId } from '@evo/core';
+import { useBusinessProfile, usePermissions, useSubscription } from '@evo/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AtSign, ChevronDown, ChevronRight, Mail, MessageCircle } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Linking, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
-import { textoErro } from '@/lib/erro';
 import { rota } from '@/lib/ir';
 import { DUVIDAS_PLANOS, INSTAGRAM_EVO, planoIndicado } from '@/lib/vitrine';
 import { Page } from '@/ui/casca/Page';
@@ -17,12 +16,11 @@ import { ESCOLHA_VAZIA, SoModulos, mensagemModulos, nomesDaEscolha } from '@/ui/
 
 const abrir = (url: string) => void Linking.openURL(url).catch(() => avisar('Não deu para abrir', { tom: 'erro' }));
 
-/** Planos: cartões, comparação, só módulos e contratação pelo WhatsApp (o pedido fica registrado para a Evo confirmar). */
+/** Planos: cartões, comparação, só módulos e contratação com pagamento pelo Asaas (cartão automático ou link de Pix/cartão). */
 export default function Planos() {
   const assinatura = useSubscription();
   const { isOwner } = usePermissions();
   const { data: perfil } = useBusinessProfile();
-  const pedir = useRequestPlan();
   const router = useRouter();
   const { assinar } = useLocalSearchParams<{ assinar?: string }>();
   const { width } = useWindowDimensions();
@@ -66,20 +64,17 @@ export default function Planos() {
   const escolher = (id: PlanId) => {
     if (!isOwner) return avisar('Só o dono da empresa pode mudar o plano', { tom: 'erro' });
     if (id !== 'essencial') return setEscolhido(id);
-    if (!emTeste) return abrir(evoWhatsAppLink('Olá! Quero voltar para o plano Essencial do Evo.'));
+    if (!emTeste) {
+      avisar('Para voltar ao Essencial, cancele a assinatura', { detalhe: 'Você mantém o plano atual até o fim do período já pago.' });
+      return router.push(rota('/assinatura'));
+    }
     avisar('Tudo certo, sem custo', { detalhe: 'Você usa tudo até o fim do teste e depois segue no Essencial, grátis para sempre.' });
   };
   const concluir = () => {
     const id = escolhido;
     setEscolhido(null);
     if (!id || id === 'essencial') return;
-    pedir.mutate(
-      { plan: id, cycle: ciclo },
-      {
-        onSuccess: () => avisar(`Pedido do ${PLAN_LABEL[id]} enviado`, { detalhe: 'Assim que a Evo confirmar o pagamento, seu plano muda sozinho.' }),
-        onError: (e) => avisar('Não deu para registrar o pedido', { detalhe: textoErro(e), tom: 'erro' }),
-      },
-    );
+    router.push(rota(`/contratar?plano=${id}&ciclo=${ciclo}`));
   };
 
   return (
@@ -110,11 +105,13 @@ export default function Planos() {
           <>
             <Chips
               rotulo="Ciclo de pagamento"
+              quebrar
               valor={ciclo}
               onChange={setCiclo}
               opcoes={[
-                { id: 'monthly', rotulo: 'Mensal' },
-                { id: 'yearly', rotulo: `Anual · ${freeMonths(planById('pro'))} meses grátis` },
+                { id: 'monthly', rotulo: CYCLE_LABEL.monthly },
+                { id: 'semiannual', rotulo: `${CYCLE_LABEL.semiannual} · ${String(cycleDiscountPercent('pro', 'semiannual')).replace('.', ',')}% menos` },
+                { id: 'yearly', rotulo: `${CYCLE_LABEL.yearly} · ${String(cycleDiscountPercent('pro', 'yearly')).replace('.', ',')}% menos` },
               ]}
             />
             <View className="my-4">

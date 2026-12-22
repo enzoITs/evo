@@ -62,4 +62,22 @@ describe('planos', () => {
     expect(freeMonths(planById('pro'))).toBe(2);
     expect(freeMonths(planById('completo'))).toBe(2);
   });
+
+  it('preços do código batem com a tabela plans da migration do Asaas', () => {
+    const asaas = readFileSync(join(__dirname, '../../../../supabase/migrations/20261221000200_assinatura_asaas.sql'), 'utf8');
+    for (const p of PLANS) {
+      const m = asaas.match(new RegExp(`\\('${p.id}', '[A-Za-z]+', (\\d+), (\\d+), (\\d+), \\d+\\)`));
+      expect(m, p.id).not.toBeNull();
+      expect(p.priceCents).toEqual({ monthly: Number(m![1]), semiannual: Number(m![2]), yearly: Number(m![3]) });
+    }
+  });
+  it('quanto mais meses de uma vez, mais barato o mês', () => {
+    for (const p of PLANS.filter((x) => x.id !== 'essencial')) {
+      const mes = p.priceCents.monthly;
+      const sem = p.priceCents.semiannual / 6;
+      const ano = p.priceCents.yearly / 12;
+      expect(sem).toBeLessThan(mes);
+      expect(ano).toBeLessThan(sem);
+    }
+  });
 });

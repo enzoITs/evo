@@ -17,7 +17,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { AtSign, Building2, CirclePlay, Download, FileSpreadsheet, Gem, Info, Landmark, LifeBuoy, ListChecks, LogOut, MessageCircle, Palette, ShieldCheck, Sparkle, Tags, Trash2, Undo2, UserX, UsersRound } from 'lucide-react-native';
+import { AtSign, Building2, CirclePlay, Download, FileSpreadsheet, Gem, Info, Landmark, LifeBuoy, ListChecks, LogOut, MessageCircle, Palette, Receipt, ShieldCheck, Sparkle, Tags, Trash2, Undo2, UserX, UsersRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Linking, View } from 'react-native';
@@ -178,6 +178,7 @@ export default function Configuracoes() {
 
         {dono ? (
         <GrupoAjustes titulo="Plano" acao={assinatura.data ? <Selo texto={planDisplayName(assinatura.data)} tom="neutro" /> : undefined}>
+          <LinhaAjuste icone={Receipt} rotulo="Minha assinatura" dica="Cobranças, vencimento e cancelamento" onPress={() => router.push(rota('/assinatura'))} />
           <LinhaAjuste icone={Gem} rotulo="Ver planos" dica={banner?.title ?? (assinatura.data ? ESTADO[assinatura.data.state] : undefined)} onPress={() => router.push(rota('/planos'))} />
         </GrupoAjustes>
         ) : null}

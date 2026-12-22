@@ -1,15 +1,15 @@
-import { LEVEL_LABEL, evoWhatsAppLink, planPriceLabel, planWhatsAppMessage, type BillingCycle, type PlanInfo } from '@evo/core';
-import { Lock, LockOpen, MessageCircle, X } from 'lucide-react-native';
+import { CYCLE_LABEL, LEVEL_LABEL, planPriceLabel, type BillingCycle, type PlanInfo } from '@evo/core';
+import { CreditCard, Lock, LockOpen, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { toque } from '@/lib/haptica';
 import { OFERTAS, nivelDaOferta, novidadesDo } from '@/lib/vitrine';
-import { Botao, Icone, Texto, avisar } from '@/ui/evo';
+import { Botao, Icone, Texto } from '@/ui/evo';
 
-/** Tela cheia de contratação: mostra o que abre, o resumo e termina no WhatsApp da Evo. */
+/** Tela cheia de contratação: mostra o que abre, o resumo e segue para a escolha de como pagar. */
 export function Assinar({ plano, ciclo, onFechar, onConcluir }: { plano: PlanInfo; ciclo: BillingCycle; onFechar: () => void; onConcluir: () => void }) {
   const insets = useSafeAreaInsets();
   const calmo = useReducedMotion();
@@ -29,11 +29,6 @@ export function Assinar({ plano, ciclo, onFechar, onConcluir }: { plano: PlanInf
     }, abertos ? 200 : 700);
     return () => clearTimeout(t);
   }, [abertos, itens.length]);
-
-  const finalizar = () => {
-    void Linking.openURL(evoWhatsAppLink(planWhatsAppMessage(plano, ciclo))).catch(() => avisar('Não deu para abrir o WhatsApp', { tom: 'erro' }));
-    onConcluir();
-  };
 
   return (
     <Modal visible animationType="fade" onRequestClose={onFechar} statusBarTranslucent>
@@ -74,15 +69,15 @@ export function Assinar({ plano, ciclo, onFechar, onConcluir }: { plano: PlanInf
           <View className="mt-6 gap-3 rounded-[18px] border border-line bg-surface-1 p-4">
             <View className="flex-row gap-3">
               <Resumo rotulo="Plano" valor={plano.name} />
-              <Resumo rotulo="Ciclo" valor={ciclo === 'monthly' ? 'Mensal' : 'Anual'} />
+              <Resumo rotulo="Ciclo" valor={CYCLE_LABEL[ciclo]} />
             </View>
             <Resumo rotulo="Valor" valor={planPriceLabel(plano, ciclo)} grande />
           </View>
           <Texto v="legenda" cor="lavSuave" className="mt-3 text-center">
-            A Evo confirma o pagamento pelo WhatsApp e o plano muda sozinho.
+            No próximo passo você escolhe como pagar. Assim que o pagamento é confirmado, o plano muda sozinho.
           </Texto>
           <View className="mt-5 gap-2">
-            <Botao titulo="Finalizar pelo WhatsApp" icone={MessageCircle} tamanho="lg" cheio onPress={finalizar} />
+            <Botao titulo="Continuar para o pagamento" icone={CreditCard} tamanho="lg" cheio onPress={onConcluir} />
             <Botao titulo="Voltar" variante="escuro" cheio onPress={onFechar} />
           </View>
         </ScrollView>

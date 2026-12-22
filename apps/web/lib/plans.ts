@@ -87,7 +87,11 @@ export const LANDING_LABEL: Record<LandingLevel, string> = {
 export type PlanTier = Exclude<PlanId, "teste">;
 /** @deprecated use PlanTier */
 export type PaidPlanId = PlanTier;
-export type Billing = "mensal" | "anual";
+export type Billing = "mensal" | "semestral" | "anual";
+/** Ordem de exibição (do mais caro por mês para o mais barato) */
+export const BILLINGS: Billing[] = ["mensal", "semestral", "anual"];
+export const BILLING_LABEL: Record<Billing, string> = { mensal: "Mensal", semestral: "Semestral", anual: "Anual" };
+export const BILLING_MONTHS: Record<Billing, number> = { mensal: 1, semestral: 6, anual: 12 };
 
 /** Ordem dos planos: usada por `minPlan` (quem libera um recurso libera para os de cima) */
 export const PLAN_ORDER: PlanTier[] = ["essencial", "pro", "completo", "deluxe"];
@@ -111,7 +115,7 @@ export interface Plan {
   name: string;
   audience: string;
   /** Valores em reais. Plano grátis = 0 */
-  price: { mensal: number; anual: number };
+  price: { mensal: number; semestral: number; anual: number };
   /** Nível de cada módulo liberado. Módulo ausente = fora do plano. */
   levels: Partial<Record<ModuleId, ModuleLevel>>;
   limits: PlanLimits;
@@ -130,8 +134,8 @@ const allAt = (level: ModuleLevel, except: ModuleId[] = []) =>
 
 const corePlan = (id: PlanTier) => CORE_PLANS.find((p) => p.id === id)!;
 const corePrice = (id: PlanTier) => {
-  const { monthly, yearly } = corePlan(id).priceCents;
-  return { mensal: monthly / 100, anual: yearly / 100 };
+  const { monthly, semiannual, yearly } = corePlan(id).priceCents;
+  return { mensal: monthly / 100, semestral: semiannual / 100, anual: yearly / 100 };
 };
 const coreLimits = (id: PlanTier): PlanLimits => {
   const l = corePlan(id).limits;
@@ -139,7 +143,7 @@ const coreLimits = (id: PlanTier): PlanLimits => {
 };
 
 /** Ciclo da tela -> ciclo gravado no pedido de plano. */
-export const billingCycle = (b: Billing): BillingCycle => (b === "anual" ? "yearly" : "monthly");
+export const billingCycle = (b: Billing): BillingCycle => (b === "anual" ? "yearly" : b === "semestral" ? "semiannual" : "monthly");
 
 export const PLANS: Plan[] = [
   {
@@ -375,7 +379,7 @@ export const priceFor = (plan: Plan, billing: Billing) => plan.price[billing];
 
 export function planPriceLabel(plan: Plan, billing: Billing = "mensal") {
   if (isFree(plan)) return "Grátis";
-  return billing === "mensal" ? `R$ ${money2(plan.price.mensal)}/mês` : `R$ ${money2(plan.price.anual)}/ano`;
+  return `R$ ${money2(plan.price[billing])}${billing === "mensal" ? "/mês" : billing === "semestral" ? "/semestre" : "/ano"}`;
 }
 
 /** Quanto se economiza no anual em relação a 12 mensalidades */
@@ -386,6 +390,17 @@ export function yearlySavings(plan: Plan) {
 /** Quantas mensalidades o anual dá de presente (o selo "2 meses grátis") */
 export function freeMonths(plan: Plan) {
   return isFree(plan) ? 0 : Math.round(yearlySavings(plan) / plan.price.mensal);
+}
+
+/** Quanto o ciclo sai por mês */
+export function monthlyOn(plan: Plan, billing: Billing) {
+  return Math.round((plan.price[billing] / BILLING_MONTHS[billing]) * 100) / 100;
+}
+
+/** Quantas mensalidades o ciclo dá de presente em relação a pagar mês a mês (pode ter meia mensalidade) */
+export function freeMonthsOn(plan: Plan, billing: Billing) {
+  if (isFree(plan)) return 0;
+  return Math.round(((plan.price.mensal * BILLING_MONTHS[billing] - plan.price[billing]) / plan.price.mensal) * 10) / 10;
 }
 
 /** Quanto o anual sai por mês */
