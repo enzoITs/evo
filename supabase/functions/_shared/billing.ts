@@ -31,7 +31,14 @@ export async function platformAsaas<T>(
   init: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   const { env, key } = platformConfig();
-  return await asaas<T>(env, key, path, init);
+  try {
+    return await asaas<T>(env, key, path, init);
+  } catch (e) {
+    // Só método, caminho (sem a busca) e a resposta do Asaas: nunca o corpo, que pode ter dados do cartão.
+    if (e instanceof AsaasError)
+      console.error(`billing: Asaas ${init.method ?? 'GET'} ${path.split('?')[0]} -> ${e.status}: ${e.message}`);
+    throw e;
+  }
 }
 
 export const isTimeout = (e: unknown): boolean =>
@@ -99,7 +106,13 @@ export async function ensureCustomer(
   }
   if (id) {
     // Cliente que já existia pode ter ficado sem CPF/CNPJ, e o Asaas recusa cobrança no cartão sem ele.
-    await platformAsaas(`/customers/${id}`, { method: 'POST', body: { cpfCnpj: extra.cpfCnpj } });
+    const atual = await platformAsaas<{ cpfCnpj?: string | null; deleted?: boolean }>(`/customers/${id}`, {
+      method: 'POST',
+      body: { cpfCnpj: extra.cpfCnpj },
+    });
+    console.log(
+      `billing: cliente ${id} reaproveitado (${gravado ? 'gravado' : 'achado'}), cpfCnpj ${atual.cpfCnpj ? 'presente' : 'AUSENTE'}${atual.deleted ? ', REMOVIDO no Asaas' : ''}`,
+    );
     if (gravado) return id;
   } else {
     const c = await platformAsaas<{ id: string }>('/customers', {
