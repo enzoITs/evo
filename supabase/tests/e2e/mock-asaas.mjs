@@ -49,6 +49,11 @@ createServer(async (req, res) => {
           (x) => x.externalReference === url.searchParams.get('externalReference'),
         ),
       });
+    if (b) {
+      if (!db.customers[b]) return erro(res, 404, 'Cliente não encontrado.');
+      Object.assign(db.customers[b], body);
+      return send(res, 200, db.customers[b]);
+    }
     if (!body.name || !body.cpfCnpj) return erro(res, 400, 'Informe o nome e o CPF ou CNPJ.');
     const id = next('cus');
     db.customers[id] = { id, ...body };
