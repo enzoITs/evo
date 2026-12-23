@@ -59,19 +59,28 @@ export async function asaas<T>(env: AsaasEnv, key: string, path: string, init: {
   return corpo as T;
 }
 
-/** Cliente com o JWT de quem chamou (as regras do banco valem para a pessoa). */
+/** No servidor não há sessão para guardar nem renovar; o padrão da biblioteca deixaria um temporizador vivo por cliente. */
+const AUTH = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
+
+/** Cliente com o JWT de quem chamou (as regras do banco valem para a pessoa). Um por pedido: nunca reaproveitar entre pessoas. */
 export function userClient(req: Request): SupabaseClient | null {
   const authorization = req.headers.get('Authorization');
   if (!authorization) return null;
   return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
     global: { headers: { Authorization: authorization } },
-    auth: { persistSession: false },
+    auth: AUTH,
   });
 }
 
-/** service_role: só aqui no servidor, nunca vai para o navegador nem para o app. */
+let admin: SupabaseClient | undefined;
+
+/**
+ * service_role: só aqui no servidor, nunca vai para o navegador nem para o app.
+ * Um só por instância da função (ADR 0040). Não carrega dados de ninguém; não faça login (`auth.signIn*`) com ele.
+ */
 export function adminClient(): SupabaseClient {
-  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  admin ??= createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: AUTH });
+  return admin;
 }
 
 /** Erro do banco (RPC) → resposta HTTP com a mensagem já em português. */
