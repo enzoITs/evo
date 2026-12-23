@@ -18,6 +18,8 @@ Comando de exemplo (troque pelos seus valores):
 supabase secrets set ASAAS_API_KEY="..." ASAAS_ENV="sandbox" ASAAS_WEBHOOK_TOKEN="..."
 ```
 
+**Dados comerciais da conta (obrigatório para o cartão):** no painel do Asaas, preencha todos os dados comerciais da conta do Evo, com CPF ou CNPJ, e espere a aprovação. Sem isso o link manual funciona, mas o cartão automático é recusado com "Necessário preenchimento do CPF/CNPJ no cadastro para criação de cobranças de cartão de crédito". Vale para o sandbox (aprovação automática) e para a produção, que são contas separadas.
+
 ## 2. Publicar
 
 1. Aplicar a migration `20261221000200_assinatura_asaas.sql` (`supabase db push`).

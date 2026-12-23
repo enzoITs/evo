@@ -306,6 +306,15 @@ export function clientIp(headers: Headers): string | null {
 /** Valor em reais (número com 2 casas) a partir dos centavos do banco. */
 export const reais = (cents: number): number => Math.round(cents) / 100;
 
+/**
+ * O Asaas só cobra no cartão se a conta de quem recebe (a do Evo) tiver os dados comerciais completos e aprovados.
+ * A mensagem fala em "CPF/CNPJ no cadastro", mas não é o do cliente: esse o Evo sempre envia.
+ */
+export function isAccountIncomplete(msg: string): boolean {
+  const m = msg.toLowerCase();
+  return /cpf|cnpj/.test(m) && m.includes('no cadastro') && m.includes('cartão de crédito');
+}
+
 /** Mensagem segura para a pessoa quando algo dá errado (nunca repete texto cru de provedor de pagamento com dados). */
 export function friendlyCardError(msg: string): string {
   const m = msg.toLowerCase();
