@@ -7,6 +7,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { AsaasError, adminClient, asaas, type AsaasEnv } from './asaas.ts';
 import {
   chargeDescription,
+  isAccountIncomplete,
   manualReference,
   reais,
   toDbPayment,
@@ -60,6 +61,15 @@ export function asaasFailure(e: unknown): { status: number; message: string; kee
       return {
         status: 503,
         message: 'A cobrança está indisponível no momento. Tente de novo em instantes.',
+        keepLock: false,
+      };
+    }
+    if (isAccountIncomplete(e.message)) {
+      console.error('billing: faltam os dados comerciais da conta Asaas do Evo (Minha conta no painel)');
+      return {
+        status: 503,
+        message:
+          'O pagamento automático no cartão está indisponível no momento. Escolha o pagamento manual ou tente mais tarde.',
         keepLock: false,
       };
     }
